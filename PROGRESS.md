@@ -7,10 +7,9 @@ Current phase: 1 (Login and transactions)
   migration, 2 health tests, health checked with database stopped and restarted.
 - Viva questions not yet answered.
 
-## Phase 1: in progress
+## Phase 1: code done, 11 tests passing
 - Branch: phase-1-auth.
-- The student writes findOwnTransaction in
-  backend/src/services/transactionAccess.js.
+- Pending: push and merge after confirmation, viva questions.
 
 Notes:
 - Prisma is pinned to 6.19.3 (simpler setup for a CommonJS project).
