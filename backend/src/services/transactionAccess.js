@@ -8,8 +8,10 @@ const prisma = require('../prisma');
  * @returns the transaction, or null if it does not exist or belongs to someone else
  */
 async function findOwnTransaction(userId, transactionId) {
-  // TODO (your turn): query prisma.transaction and return the result.
-  throw new Error('TODO: write findOwnTransaction');
+  // Both conditions are in one query, so another user's record is never loaded.
+  return prisma.transaction.findFirst({
+    where: { id: transactionId, userId },
+  });
 }
 
 module.exports = { findOwnTransaction };
