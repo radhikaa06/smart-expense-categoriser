@@ -3,7 +3,6 @@
 Upload a CSV statement, remove duplicates, categorise transactions, correct
 mistakes, track monthly budgets and view a simple dashboard.
 
-BTech final year project. Work is in progress.
 
 ## Done so far (Phase 0: setup)
 
