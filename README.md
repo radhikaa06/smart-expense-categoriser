@@ -65,8 +65,27 @@ payments on the same day are treated as one.
 - Identifiers (UPI ids, phone, account and reference numbers) are masked
   before any statement text is used as data.
 
-Accuracy and macro F1 of the rules: not measured yet. They will be written
-here once the labelled data from real statements is ready.
+### Rule scores (provisional)
+
+| Rules | Test accuracy | Test macro F1 |
+| ----- | ------------- | ------------- |
+| Before tuning | 23.1% | 18.5% |
+| After adding keywords found in the train part | 30.6% | 27.0% |
+
+Measured on 108 test notes (432 train, seed 42). Read them with these limits:
+
+- **Provisional:** the labels are suggestions that nobody has checked yet. The
+  scores must be measured again after the check.
+- **Not bank narrations:** the data is short hand-written expense notes from the
+  Kaggle [Daily Transactions Dataset](https://www.kaggle.com/datasets/prasad22/daily-transactions-dataset),
+  which its author calls dummy data. The scores do not show how the rules do on
+  a real bank statement.
+- **Few rows:** Bills & Recharge, Income, Entertainment and Transfers have under
+  30 notes each, and Cash has none, so it is not in the score.
+
+`backend/scripts/suggest-labels.js` builds the list to check from the source
+file. It does not use the keyword rules, so the rules are not marking their own
+work.
 
 ## Phase 5: frontend
 

@@ -1,7 +1,7 @@
 # Progress
 
-Current phase: 5 (Frontend). Phase 3 is waiting for data, Phase 4 needs the
-same data.
+Current phase: 5 (Frontend). Phase 3 has provisional scores and is waiting for
+the label check; Phase 4 needs the checked labels.
 
 ## Phase 0 (Setup): done and merged into main
 - Folders, Express health endpoint, PostgreSQL via Docker Compose, first Prisma
@@ -20,16 +20,18 @@ same data.
 - Branch: phase-3-rules. 37 tests passing.
 - Done: keyword rules (used on import and on manual add), masking function,
   stratified split script, scoring script (accuracy, macro F1, confusion matrix).
-- Blocked: no labelled data yet. The student will download their own bank
-  statement into `..\statements-private` (outside the repository). No public
-  dataset with real Indian narrations was found; synthetic ones were rejected.
-- Still to do once the statement arrives: read its format, mask it (person
-  names too), label about 500 rows with the student checking each label,
-  split, tune rules on the train part only, then write accuracy and macro F1
-  from the test part into the README.
+- Data: 540 notes from the Kaggle "Daily Transactions Dataset", in
+  `data/to-check.csv`. Hand-written notes, not bank narrations. No public
+  dataset with real Indian narrations was found.
+- Rules on the 108 test notes: 23.1% accuracy and 18.5% macro F1 before tuning,
+  30.6% and 27.0% after. New keywords came from the train part only.
+- PROVISIONAL: the student has not checked the labels yet. After the check, run
+  the split and the scoring again and update the README.
+- Still open: a real statement as a separate test. Person names must be masked
+  first (the masking function does not do names yet).
 - Labelled data stays in `data/` (ignored by Git).
 
-## Phase 4 (Machine learning): not started, needs the Phase 3 data
+## Phase 4 (Machine learning): not started, needs the checked labels
 
 ## Phase 5 (Frontend): code done, 44 backend tests passing
 - Branch: phase-5-frontend (made on top of phase-3-rules).
