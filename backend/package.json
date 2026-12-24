@@ -8,7 +8,9 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "test": "jest",
-    "migrate": "prisma migrate dev"
+    "migrate": "prisma migrate dev",
+    "data:split": "node scripts/split-data.js",
+    "rules:evaluate": "node scripts/evaluate-rules.js"
   },
   "jest": {
     "testEnvironment": "node"

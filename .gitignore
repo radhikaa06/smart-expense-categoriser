@@ -13,6 +13,9 @@ dist/
 coverage/
 *.log
 
+# Labelled data made from real statements stays on this computer
+data/
+
 # Bank statements: only fake sample files may be committed
 *.csv
 !sample-data/*.csv
