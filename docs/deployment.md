@@ -77,5 +77,9 @@ wait for the tests, so merge into `main` only after they pass. GitHub Actions
   puts the older version back. Tried on 2026-12-24.
 - Log line "ML service not available, using keyword rules": the app still
   works, but categories come from the rules.
+- `.github/workflows/monitor.yml` checks the website, backend, database and ML
+  service once a day. A failed run on the Actions page names what is down.
+  "Run workflow" there starts a check at once. GitHub turns the daily schedule
+  off after 60 days without repository activity; turn it on again on that page.
 - Do not call the backend `/health` every few minutes from a monitoring
   service. Each call wakes the database and uses the free compute hours.

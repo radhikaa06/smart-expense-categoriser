@@ -1,0 +1,20 @@
+name: Live check
+
+on:
+  schedule:
+    # Every day at 03:47 UTC, which is 09:17 in India. Once a day is enough:
+    # each check wakes the database and uses some of its free hours.
+    - cron: '47 3 * * *'
+  # Adds a "Run workflow" button on GitHub.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash .github/scripts/check-live.sh
