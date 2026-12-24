@@ -66,8 +66,12 @@ waiting for the label check.
 - Failure test, live: a backend version with a wrong database address was
   promoted. `/health` gave 503 "disconnected" and the website still opened.
   After promoting the good version, `/health` gave 200 again.
-- Still to do: full flow on the live website (register, upload, dashboard),
-  automatic deploys from GitHub, monitoring, merge into main.
+- The student tried the live website and reported that it works. The database
+  then held 10 transactions from the sample file: 5 categories from the model,
+  5 from the rules. No budget and no corrected category was saved yet.
+- Merged into main.
+- Still to do: a budget and a correction on the live website, automatic deploys
+  from GitHub, monitoring.
 
 Notes:
 - Prisma is pinned to 6.19.3 (simpler setup for a CommonJS project).
