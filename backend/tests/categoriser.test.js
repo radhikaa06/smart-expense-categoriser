@@ -8,7 +8,9 @@ const { categoriseAll } = require('../src/services/categoriser');
 // A small stand-in for the Python service. Each test sets its answer.
 let answer;
 let calls;
+let lastKey;
 const fakeService = http.createServer((req, res) => {
+  lastKey = req.headers['x-api-key'];
   let body = '';
   req.on('data', (part) => (body += part));
   req.on('end', () => {
@@ -94,6 +96,14 @@ describe('choosing between the model and the rules', () => {
     const results = await categoriseAll([debit('a'), debit('b'), debit('a')]);
     expect(results).toHaveLength(3);
     expect(calls).toEqual([['a', 'b']]);
+  });
+
+  test('the shared key is sent to the service', async () => {
+    process.env.ML_API_KEY = 'test-key';
+    answer = always('Food', 0.9, true);
+    await categoriseAll([debit('a')]);
+    delete process.env.ML_API_KEY;
+    expect(lastKey).toBe('test-key');
   });
 
   test('a long list is sent in parts of 1000', async () => {

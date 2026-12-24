@@ -1,7 +1,8 @@
 const { z } = require('zod');
 const { CATEGORIES } = require('./keywordRules');
 
-const TIMEOUT_MS = 5000;
+// Long enough for a sleeping service to wake up.
+const TIMEOUT_MS = 10000;
 const CHUNK_SIZE = 1000; // the ML service accepts at most 1000 at once
 
 const responseSchema = z.object({
@@ -17,7 +18,10 @@ const responseSchema = z.object({
 async function predictChunk(url, descriptions) {
   const response = await fetch(new URL('/predict', url), {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      'X-API-Key': process.env.ML_API_KEY ?? '',
+    },
     body: JSON.stringify({ descriptions }),
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
@@ -47,7 +51,7 @@ async function predictCategories(descriptions) {
     return predictions;
   } catch (error) {
     // Never log descriptions here: they are bank data.
-    console.warn(`ML service not available, using keyword rules (${error.name})`);
+    console.warn(`ML service not available, using keyword rules (${error.name}: ${error.message.slice(0, 80)})`);
     return null;
   }
 }

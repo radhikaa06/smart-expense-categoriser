@@ -1,5 +1,6 @@
 from fastapi.testclient import TestClient
 
+import app as service
 from app import REVIEW_LIMIT, app
 
 client = TestClient(app)
@@ -36,6 +37,16 @@ def test_answers_have_a_known_category_and_a_valid_confidence():
 
 def test_unknown_words_are_not_sure():
     assert [answer["sure"] for answer in predict("zzqx wvvk", "12345")] == [False, False]
+
+
+def test_key_is_needed_when_it_is_set(monkeypatch):
+    monkeypatch.setattr(service, "API_KEY", "right-key")
+    body = {"descriptions": ["milk"]}
+    assert client.post("/predict", json=body).status_code == 401
+    assert client.post("/predict", json=body, headers={"X-API-Key": "wrong"}).status_code == 401
+    assert client.post("/predict", json=body, headers={"X-API-Key": "right-key"}).status_code == 200
+    # Monitoring needs no key.
+    assert client.get("/health").status_code == 200
 
 
 def test_wrong_input_is_rejected():
