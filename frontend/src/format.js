@@ -3,6 +3,24 @@ const rupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'IN
 // 123450 -> "₹1,234.50"
 export const formatPaise = (paise) => rupees.format(paise / 100);
 
+const wholeRupees = new Intl.NumberFormat('en-IN', {
+  style: 'currency',
+  currency: 'INR',
+  maximumFractionDigits: 0,
+});
+
+// 123450 -> "₹1,235", for charts and large cards
+export const formatRupees = (paise) =>
+  wholeRupees.format(Math.round(paise / 100)).replace('-', '−');
+
+// 12500000 -> "₹1.3L", for small places such as a chart axis
+export function formatShort(paise) {
+  const amount = Math.abs(paise / 100);
+  const sign = paise < 0 ? '−' : '';
+  const [size, unit] = amount >= 1e7 ? [1e7, 'Cr'] : amount >= 1e5 ? [1e5, 'L'] : amount >= 1e3 ? [1e3, 'K'] : [1, ''];
+  return `${sign}₹${Number((amount / size).toFixed(size === 1 ? 0 : 1))}${unit}`;
+}
+
 // 123450 -> "1234.50", for showing a saved amount inside an input
 export const paiseToInput = (paise) => (paise / 100).toFixed(2);
 
@@ -24,6 +42,20 @@ export const formatDate = (iso) =>
     year: 'numeric',
     timeZone: 'UTC',
   });
+
+const utc = (options) => (date) =>
+  new Date(`${date.slice(0, 10)}T00:00:00Z`).toLocaleDateString('en-IN', { ...options, timeZone: 'UTC' });
+
+export const formatDay = utc({ day: 'numeric', month: 'short' });
+export const formatLongDay = utc({ weekday: 'long', day: 'numeric', month: 'long' });
+export const formatShortMonth = utc({ month: 'short', year: '2-digit' });
+
+export const addDays = (date, days) =>
+  new Date(Date.parse(`${date}T00:00:00Z`) + days * 86400000).toISOString().slice(0, 10);
+
+export const daysUntil = (date, today) => Math.round((Date.parse(date) - Date.parse(today)) / 86400000);
+
+export const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
 export const formatMonth = (month) =>
   new Date(`${month}-01T00:00:00Z`).toLocaleDateString('en-IN', {

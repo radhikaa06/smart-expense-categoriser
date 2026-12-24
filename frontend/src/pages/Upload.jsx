@@ -1,12 +1,14 @@
+import { CloudUpload, FileCheck } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api.js';
-import Icon from '../components/Icon.jsx';
+import { useApp } from '../AppContext.js';
 import { FormError } from '../components/States.jsx';
 
 const MAX_BYTES = 4 * 1024 * 1024;
 
-export default function Upload({ onImported }) {
+export default function Upload() {
+  const { setMonth } = useApp();
   const [file, setFile] = useState(null);
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
@@ -34,7 +36,11 @@ export default function Upload({ onImported }) {
     try {
       const summary = await api.post('/transactions/import', body);
       setResult(summary);
-      if (summary.imported > 0) onImported();
+      if (summary.imported > 0) {
+        // Show the newest month of the new data on the other pages.
+        const [newest] = await api.get('/reports/months');
+        setMonth(newest);
+      }
     } catch (failure) {
       setError(failure.message);
     }
@@ -44,7 +50,10 @@ export default function Upload({ onImported }) {
   return (
     <>
       <div className="page-head">
-        <h1>Upload statement</h1>
+        <div>
+          <h1>Upload statement</h1>
+          <p className="muted">The app adds new rows, skips repeated ones and picks a category for each</p>
+        </div>
       </div>
 
       <form className="card" onSubmit={submit}>
@@ -56,7 +65,7 @@ export default function Upload({ onImported }) {
           onDragLeave={() => setDragging(false)}
           onDrop={() => setDragging(false)}
         >
-          <Icon name={file ? 'file' : 'upload'} />
+          {file ? <FileCheck aria-hidden="true" /> : <CloudUpload aria-hidden="true" />}
           <span className="drop-title">
             {file ? file.name : 'Choose your bank statement, or drop it here'}
           </span>

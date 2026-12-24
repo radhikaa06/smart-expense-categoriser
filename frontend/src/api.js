@@ -26,9 +26,14 @@ async function request(method, path, body) {
     throw new Error('Cannot reach the server. Check your connection and try again.');
   }
 
-  if (response.status === 204) return null;
-  const data = await response.json().catch(() => null);
-  if (response.ok) return data;
+  const data = response.status === 204 ? null : await response.json().catch(() => null);
+  if (response.ok) {
+    // Every page listens for this and loads its numbers again.
+    if (method !== 'GET' && !path.startsWith('/auth')) {
+      window.dispatchEvent(new Event('data-changed'));
+    }
+    return data;
+  }
 
   // The token expired: App listens for this event and shows the login page.
   if (response.status === 401 && token) {

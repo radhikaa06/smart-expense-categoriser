@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { api, saveToken } from '../api.js';
 import Brand from '../components/Brand.jsx';
-import { CategoryIcon } from '../components/Icon.jsx';
+import CategoryIcon from '../components/CategoryIcon.jsx';
 import { FormError } from '../components/States.jsx';
 
 // Made-up lines that show what the app does.
@@ -44,14 +44,14 @@ export default function Login({ notice, onLogin }) {
         <Brand />
         <h1>See where your money goes.</h1>
         <p>
-          Upload your bank or UPI statement. The app sorts each payment, and asks you when it is not
-          sure.
+          Upload your bank or UPI statement. The app sorts each payment, tracks your budgets and goals,
+          and asks you when it is not sure.
         </p>
         <ul className="examples" aria-label="Examples">
           {EXAMPLES.map(([line, category, amount]) => (
             <li key={line}>
               <code>{line}</code>
-              <span className="with-icon">
+              <span className="example-result">
                 <CategoryIcon category={category} />
                 <strong>{category}</strong>
                 <span className="example-amount">{amount}</span>

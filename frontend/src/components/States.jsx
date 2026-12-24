@@ -1,35 +1,45 @@
-import { Link } from 'react-router-dom';
+import { CircleAlert, RotateCw } from 'lucide-react';
 
-export function Loading() {
+// Grey shapes in the size of the real content, so the page does not jump.
+export function Loading({ cards = 4 }) {
   return (
-    <p className="state" role="status">
-      <span className="spinner" aria-hidden="true" />
-      Loading…
-    </p>
+    <div role="status">
+      <span className="hidden">Loading</span>
+      <div className="skeleton-row" aria-hidden="true">
+        {Array.from({ length: cards }, (_, index) => (
+          <span key={index} className="skeleton" />
+        ))}
+      </div>
+      <span className="skeleton tall" aria-hidden="true" />
+    </div>
   );
 }
 
 export function ErrorState({ message, onRetry }) {
   return (
-    <div className="state" role="alert">
+    <div className="card state" role="alert">
+      <span className="tile large danger">
+        <CircleAlert aria-hidden="true" />
+      </span>
+      <h2>This page could not load</h2>
       <p>{message}</p>
       <button type="button" className="secondary" onClick={onRetry}>
-        Try again
+        <RotateCw aria-hidden="true" /> Try again
       </button>
     </div>
   );
 }
 
-export function EmptyState({ title, children, linkTo, linkText }) {
+// `children` is the button or link that starts the first step.
+export function EmptyState({ icon: Icon, title, text, children }) {
   return (
-    <div className="state">
+    <div className="card state">
+      <span className="tile large">
+        <Icon aria-hidden="true" />
+      </span>
       <h2>{title}</h2>
-      <p>{children}</p>
-      {linkTo && (
-        <Link className="button" to={linkTo}>
-          {linkText}
-        </Link>
-      )}
+      <p>{text}</p>
+      {children && <div className="actions">{children}</div>}
     </div>
   );
 }
@@ -38,7 +48,7 @@ export function EmptyState({ title, children, linkTo, linkText }) {
 export function FormError({ message }) {
   return message ? (
     <p className="form-error" role="alert">
-      {message}
+      <CircleAlert aria-hidden="true" /> {message}
     </p>
   ) : null;
 }
