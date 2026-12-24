@@ -1,5 +1,7 @@
 const express = require('express');
+const multer = require('multer');
 const { ZodError } = require('zod');
+const { HttpError } = require('./errors');
 const healthRouter = require('./routes/health');
 const authRouter = require('./routes/auth');
 const transactionsRouter = require('./routes/transactions');
@@ -19,6 +21,15 @@ app.use((error, req, res, next) => {
       message: issue.message,
     }));
     return res.status(400).json({ error: 'Invalid input', details });
+  }
+  if (error instanceof HttpError) {
+    return res.status(error.status).json({ error: error.message });
+  }
+  if (error instanceof multer.MulterError) {
+    if (error.code === 'LIMIT_FILE_SIZE') {
+      return res.status(413).json({ error: 'File is larger than 4 MB' });
+    }
+    return res.status(400).json({ error: 'Upload one CSV file in the "file" field' });
   }
   if (error.type === 'entity.parse.failed') {
     return res.status(400).json({ error: 'Invalid JSON' });

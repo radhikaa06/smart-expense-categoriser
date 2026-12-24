@@ -1,13 +1,34 @@
 const express = require('express');
+const multer = require('multer');
 const prisma = require('../prisma');
 const requireAuth = require('../middleware/auth');
 const { transactionSchema, idSchema } = require('../schemas');
 const { findOwnTransaction } = require('../services/transactionAccess');
+const { importStatement } = require('../services/statementImport');
+const { HttpError } = require('../errors');
 
 const router = express.Router();
 
+// The file stays in memory (no temp files) and is limited to 4 MB.
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 4 * 1024 * 1024, files: 1 },
+});
+
 // Every route below needs a valid token.
 router.use(requireAuth);
+
+router.post('/import', upload.single('file'), async (req, res) => {
+  if (!req.file) {
+    throw new HttpError(400, 'Upload one CSV file in the "file" field');
+  }
+  if (!/\.csv$/i.test(req.file.originalname)) {
+    throw new HttpError(400, 'Only .csv files are accepted');
+  }
+
+  const summary = await importStatement(req.userId, req.file.buffer.toString('utf8'));
+  res.json(summary);
+});
 
 // Loads the transaction named in the URL, or answers 404.
 router.param('id', async (req, res, next, value) => {
