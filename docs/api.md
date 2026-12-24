@@ -8,18 +8,45 @@ same paths start with `/api`.
 | GET | `/health` | Is the backend up, and is the database connected | No |
 | POST | `/auth/register` | Create an account | No |
 | POST | `/auth/login` | Get a token, valid for 1 day | No |
-| GET | `/transactions?month=2026-12` | List transactions | Yes |
+| GET | `/transactions` | List transactions, see the filters below | Yes |
 | POST | `/transactions` | Add one transaction | Yes |
 | GET, PUT, DELETE | `/transactions/:id` | View, change or delete one | Yes |
 | POST | `/transactions/import` | Upload a CSV file | Yes |
-| PUT | `/budgets` | Set a monthly limit for a category | Yes |
+| PUT | `/budgets` | Set a monthly limit for a category, or `Total` for the whole month | Yes |
 | DELETE | `/budgets/:id` | Remove a limit | Yes |
-| GET | `/reports/summary?month=2026-12` | Numbers for the dashboard | Yes |
+| GET, POST | `/goals` | List or add savings goals | Yes |
+| PUT, DELETE | `/goals/:id` | Change or delete a goal | Yes |
+| POST | `/goals/:id/contributions` | Record money set aside for a goal | Yes |
+| DELETE | `/goals/:id/contributions/:id` | Remove one record | Yes |
+| GET, POST | `/recurring` | List or add recurring payments | Yes |
+| PUT, DELETE | `/recurring/:id` | Change or delete one | Yes |
+| POST | `/recurring/:id/cancel`, `/resume` | Stop or start it again | Yes |
+| POST | `/recurring/:id/pay` | Mark one due date as paid | Yes |
+| GET | `/insights/dashboard?month=2026-12` | Everything on the dashboard | Yes |
+| GET | `/insights/budgets?month=2026-12` | Budgets with usage and alerts | Yes |
+| GET | `/insights/analytics?from=2026-10-01&to=2026-12-31` | Analytics, up to 3 years | Yes |
+| GET | `/insights/calendar?month=2026-12` | One entry per day | Yes |
+| GET | `/reports/summary?month=2026-12` | Short totals of one month | Yes |
 | GET | `/reports/months` | Months that have data | Yes |
 | GET | `/reports/categories` | The category list | No |
 
 Send the token as `Authorization: Bearer <token>`. Money is always whole paise:
 `34900` means ₹349.00.
+
+## Transaction filters
+
+All are optional and can be combined: `month`, `from`, `to`, `category`,
+`type` (`DEBIT` or `CREDIT`), `search` (description, merchant, notes or a tag)
+and `sort` (`newest`, `oldest`, `highest`, `lowest`).
+
+## Marking a recurring payment as paid
+
+```json
+{ "dueDate": "2026-12-26", "addTransaction": true }
+```
+
+The due date must be the current one. A second request for the same date gets
+`409`, so a double click cannot add the payment twice.
 
 ## CSV upload
 

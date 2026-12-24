@@ -4,7 +4,7 @@
 
 **Smart expense categorisation for Indian UPI and bank statements**
 
-Upload a bank statement. See where your money goes.
+Upload a bank statement. See where your money goes. Plan what comes next.
 
 [![Tests](https://github.com/radhikaa06/smart-expense-categoriser/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/radhikaa06/smart-expense-categoriser/actions/workflows/test.yml)
 [![Live check](https://github.com/radhikaa06/smart-expense-categoriser/actions/workflows/monitor.yml/badge.svg?branch=main)](https://github.com/radhikaa06/smart-expense-categoriser/actions/workflows/monitor.yml)
@@ -18,7 +18,7 @@ Upload a bank statement. See where your money goes.
 
 [Features](#-features) · [Screenshots](#-screenshots) · [How it works](#-how-it-works) · [Results](#-results) · [Run it](#-run-it-on-your-computer) · [Docs](#-more-documentation)
 
-<img src="docs/images/dashboard.png" alt="Dashboard with money spent, received and left over, and a bar chart of spending by category" width="800">
+<img src="docs/images/dashboard.png" alt="Dashboard with balance, income, expenses, savings, monthly budget, safe-to-spend estimate and a chart of the last six months" width="800">
 
 </div>
 
@@ -38,9 +38,15 @@ category, and asks you only when it is not sure.
 | 🔁 | **No duplicates** | Uploading the same file twice adds nothing new |
 | 🧠 | **Automatic categories** | A machine learning model and keyword rules work together |
 | 🙋 | **Needs review** | Transactions the app is not sure about are marked for you |
-| 🎯 | **Monthly budgets** | A limit per category, with a warning from 80% |
-| 📊 | **Dashboard** | Money spent, received and left over, and spending by category |
-| 📱 | **Phone and dark mode** | Works on small screens and follows your device theme |
+| 📊 | **Dashboard** | Balance, income, expenses, savings, trends and short insights from your own data |
+| 🧾 | **Transactions** | Add, edit, search, filter and sort, with merchant, notes and tags |
+| 🎯 | **Budgets** | For the whole month and per category, with messages at 50%, 80% and 100% |
+| 🪙 | **Safe to spend** | An estimate of how much you can spend per day until the month ends |
+| 🐷 | **Savings goals** | A target, a date and how much to save each month |
+| 🔄 | **Recurring payments** | Rent, bills and subscriptions, with reminders inside the app |
+| 📈 | **Analytics** | Daily to yearly spending, savings rate and month-over-month changes |
+| 🗓️ | **Calendar** | Income, expenses, payments due and savings on each day |
+| 📱 | **Phone and dark mode** | Works on phone, tablet and computer, in light and dark |
 
 **Categories:** Food · Groceries · Transport · Shopping · Bills & Recharge · Health ·
 Entertainment · Transfers · Cash · Income · Other
@@ -49,9 +55,11 @@ Entertainment · Transfers · Cash · Income · Other
 
 All data in these pictures is made up.
 
-| Transactions | Budgets |
+| Transactions | Budgets with alerts |
 |:-:|:-:|
-| <img src="docs/images/transactions.png" alt="Transaction list; one row is marked Not sure, with a Keep this link" width="420"> | <img src="docs/images/budgets.png" alt="Budget bars; Food is over its limit and Groceries is close to it" width="420"> |
+| <img src="docs/images/transactions.png" alt="Transaction list; one row is marked Not sure, with a Keep this link" width="420"> | <img src="docs/images/budgets.png" alt="Budget cards; Shopping is over its limit and the others show how much is left" width="420"> |
+| **Analytics** | **Calendar** |
+| <img src="docs/images/analytics.png" alt="Analytics with daily spending, income against expenses and savings" width="420"> | <img src="docs/images/calendar.png" alt="Calendar with income and expenses on each day, and the transactions of the chosen day" width="420"> |
 | **Upload** | **Phone, dark mode** |
 | <img src="docs/images/upload.png" alt="Upload result: 10 new transactions added" width="420"> | <img src="docs/images/mobile-dark.png" alt="Dashboard on a phone in dark mode" width="210"> |
 
@@ -109,7 +117,7 @@ How the model was chosen, its mistakes and its limits: [docs/machine-learning.md
 
 | Part | Built with |
 |---|---|
-| **Frontend** | React, Vite, React Router |
+| **Frontend** | React, Vite, React Router, Recharts, Lucide icons |
 | **Backend** | Node.js, Express, Prisma, Zod, JWT, bcrypt |
 | **ML service** | Python, FastAPI, scikit-learn |
 | **Database** | PostgreSQL (Docker on a laptop, Neon online) |
@@ -199,13 +207,13 @@ cd ml-service
 .venv\Scripts\python -m pytest
 ```
 
-There are 63 backend tests and 11 ML service tests. One of them proves that a user cannot
+There are 84 backend tests and 11 ML service tests. One of them proves that a user cannot
 see, edit or delete another user's data. GitHub Actions runs them on every push.
 
 ## 🔒 Privacy and security
 
 - Passwords are stored only as bcrypt hashes.
-- Each user can reach only their own transactions and budgets.
+- Each user can reach only their own transactions, budgets, goals and recurring payments.
 - The ML service answers only requests that carry a secret key.
 - UPI IDs, phone, account and reference numbers are masked before text is used for training.
 - Secrets and real bank data are never stored in this repository.
@@ -231,6 +239,7 @@ smart-expense-categoriser/
 | Page | About |
 |---|---|
 | [Machine learning](docs/machine-learning.md) | Data, model comparison, confidence, common mistakes |
+| [Calculations](docs/calculations.md) | How every number on the dashboard is worked out |
 | [API](docs/api.md) | All backend addresses, with an example answer |
 | [Deployment](docs/deployment.md) | Vercel and Neon setup, limits, what to do when something fails |
 | [ML service](ml-service/README.md) | Run, train and retrain the model |
@@ -241,6 +250,7 @@ smart-expense-categoriser/
 - [x] Login, transactions and CSV import
 - [x] Keyword rules and machine learning model
 - [x] Budgets and dashboard
+- [x] Savings goals, recurring payments, analytics and calendar
 - [x] Online, with automatic tests, deploys and a daily check
 - [ ] Check all labels by hand and measure the scores again
 - [ ] Test with 5 to 10 people and fix what they find
