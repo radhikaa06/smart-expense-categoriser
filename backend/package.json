@@ -4,11 +4,16 @@
   "private": true,
   "type": "commonjs",
   "main": "src/server.js",
+  "engines": {
+    "node": "26.x"
+  },
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "test": "jest",
+    "postinstall": "prisma generate",
     "migrate": "prisma migrate dev",
+    "migrate:deploy": "prisma migrate deploy",
     "data:split": "node scripts/split-data.js",
     "rules:evaluate": "node scripts/evaluate-rules.js",
     "app:evaluate": "node scripts/evaluate-app.js",
