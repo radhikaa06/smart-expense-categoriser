@@ -68,6 +68,27 @@ payments on the same day are treated as one.
 Accuracy and macro F1 of the rules: not measured yet. They will be written
 here once the labelled data from real statements is ready.
 
+## Phase 5: frontend
+
+React + Vite app that works on phones and in dark mode:
+
+- **Login:** create an account or log in.
+- **Upload:** send a CSV and see new, repeated and wrong rows.
+- **Transactions:** correct a category, add, edit, delete, and see only the
+  rows that need review (the ones the rules could not recognise).
+- **Budgets:** a monthly limit per category, with a warning from 80% and when
+  it is crossed.
+- **Dashboard:** money spent and received, spending by category, budgets.
+
+| Method | Path | Login needed |
+| ------ | ---- | ------------ |
+| GET | `/transactions?month=2026-12` | Yes |
+| PUT | `/budgets` | Yes |
+| DELETE | `/budgets/:id` | Yes |
+| GET | `/reports/summary?month=2026-12` | Yes |
+| GET | `/reports/months` | Yes |
+| GET | `/reports/categories` | No |
+
 ## How to run
 
 You need Node.js and Docker Desktop (running).
@@ -88,4 +109,12 @@ You need Node.js and Docker Desktop (running).
 
 4. Open http://localhost:4000/health
 
-Expected: `{"status":"ok","database":"connected"}`
+   Expected: `{"status":"ok","database":"connected"}`
+
+5. In a second terminal, start the frontend and open http://localhost:5173
+
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
