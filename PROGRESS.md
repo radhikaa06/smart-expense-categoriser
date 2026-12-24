@@ -1,6 +1,6 @@
 # Progress
 
-Current phase: 2 (CSV import)
+Current phase: 3 (Keyword rules and data)
 
 ## Phase 0 (Setup): done and merged into main
 - Folders, Express health endpoint, PostgreSQL via Docker Compose, first Prisma
@@ -11,10 +11,22 @@ Current phase: 2 (CSV import)
 - Register, login, transaction add/list/view/edit/delete, isolation tests.
 - Viva questions not yet answered.
 
-## Phase 2 (CSV import): code done, 26 tests passing
-- Branch: phase-2-csv-import.
+## Phase 2 (CSV import): done and merged into main
 - Same sample file uploaded twice to the running server: 10 imported, then 0.
-- Pending: push and merge after confirmation, viva questions.
+- Viva questions not yet answered.
+
+## Phase 3 (Keyword rules and data): in progress
+- Branch: phase-3-rules. 37 tests passing.
+- Done: keyword rules (used on import and on manual add), masking function,
+  stratified split script, scoring script (accuracy, macro F1, confusion matrix).
+- Blocked: no labelled data yet. The student will download their own bank
+  statement into `..\statements-private` (outside the repository). No public
+  dataset with real Indian narrations was found; synthetic ones were rejected.
+- Still to do once the statement arrives: read its format, mask it (person
+  names too), label about 500 rows with the student checking each label,
+  split, tune rules on the train part only, then write accuracy and macro F1
+  from the test part into the README.
+- Labelled data stays in `data/` (ignored by Git).
 
 Notes:
 - Prisma is pinned to 6.19.3 (simpler setup for a CommonJS project).

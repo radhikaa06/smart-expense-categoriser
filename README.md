@@ -52,6 +52,22 @@ Known limit: a row is identified by its date, amount, type, description and
 reference number. If a statement has no reference numbers, two identical
 payments on the same day are treated as one.
 
+## Phase 3: keyword rules (in progress)
+
+- Keyword rules give every imported or hand-added transaction one of 11
+  categories: Food, Groceries, Transport, Shopping, Bills & Recharge, Health,
+  Entertainment, Transfers, Cash, Income, Other.
+- Tools for the labelled data, run from `backend/`:
+  - `npm run data:split -- <labelled.csv> <folder>` makes a train file and a
+    fixed 20% test file (same category mix, seed 42).
+  - `npm run rules:evaluate -- <test.csv>` prints accuracy, macro F1, scores
+    per category and the confusion matrix.
+- Identifiers (UPI ids, phone, account and reference numbers) are masked
+  before any statement text is used as data.
+
+Accuracy and macro F1 of the rules: not measured yet. They will be written
+here once the labelled data from real statements is ready.
+
 ## How to run
 
 You need Node.js and Docker Desktop (running).
