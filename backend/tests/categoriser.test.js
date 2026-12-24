@@ -1,0 +1,153 @@
+require('dotenv').config({ quiet: true });
+const http = require('node:http');
+const request = require('supertest');
+const app = require('../src/app');
+const prisma = require('../src/prisma');
+const { categoriseAll } = require('../src/services/categoriser');
+
+// A small stand-in for the Python service. Each test sets its answer.
+let answer;
+let calls;
+const fakeService = http.createServer((req, res) => {
+  let body = '';
+  req.on('data', (part) => (body += part));
+  req.on('end', () => {
+    const { descriptions } = JSON.parse(body);
+    calls.push(descriptions);
+    const { status = 200, predictions } = answer(descriptions);
+    res.writeHead(status, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ predictions }));
+  });
+});
+
+const always = (category, confidence, sure) => (descriptions) => ({
+  predictions: descriptions.map(() => ({ category, confidence, sure })),
+});
+const debit = (description) => ({ description, type: 'DEBIT' });
+
+const email = `categoriser-${Date.now()}@example.com`;
+let token;
+
+beforeAll(async () => {
+  await new Promise((resolve) => fakeService.listen(0, '127.0.0.1', resolve));
+  const user = { name: 'Test', email, password: 'test-password-123' };
+  await request(app).post('/auth/register').send(user);
+  token = (await request(app).post('/auth/login').send(user)).body.token;
+});
+
+beforeEach(() => {
+  calls = [];
+  process.env.ML_SERVICE_URL = `http://127.0.0.1:${fakeService.address().port}`;
+  jest.spyOn(console, 'warn').mockImplementation(() => {});
+});
+
+afterEach(() => {
+  process.env.ML_SERVICE_URL = '';
+  jest.restoreAllMocks();
+});
+
+afterAll(async () => {
+  await new Promise((resolve) => fakeService.close(resolve));
+  await prisma.user.deleteMany({ where: { email } });
+  await prisma.$disconnect();
+});
+
+describe('choosing between the model and the rules', () => {
+  test('a sure model wins over a keyword', async () => {
+    answer = always('Shopping', 0.9, true);
+    expect(await categoriseAll([debit('SWIGGY order')])).toEqual([
+      { category: 'Shopping', confidence: 0.9, categorySource: 'MODEL', needsReview: false },
+    ]);
+  });
+
+  test('a keyword is used when the model is not sure', async () => {
+    answer = always('Shopping', 0.2, false);
+    expect(await categoriseAll([debit('SWIGGY order')])).toEqual([
+      { category: 'Food', confidence: null, categorySource: 'RULE', needsReview: false },
+    ]);
+  });
+
+  test('Cash and Income keywords win even over a sure model', async () => {
+    answer = always('Other', 0.9, true);
+    const results = await categoriseAll([
+      debit('ATM CASH WITHDRAWAL'),
+      { description: 'SALARY CREDIT', type: 'CREDIT' },
+    ]);
+    expect(results.map((result) => result.category)).toEqual(['Cash', 'Income']);
+  });
+
+  test('the user is asked when neither is sure', async () => {
+    answer = always('Shopping', 0.2, false);
+    expect(await categoriseAll([debit('unknown thing')])).toEqual([
+      { category: 'Shopping', confidence: 0.2, categorySource: 'MODEL', needsReview: true },
+    ]);
+  });
+
+  test('money going out is never Income', async () => {
+    answer = always('Income', 0.9, true);
+    const [result] = await categoriseAll([debit('unknown thing')]);
+    expect(result).toMatchObject({ category: 'Other', needsReview: true });
+  });
+
+  test('a repeated description is asked only once', async () => {
+    answer = always('Food', 0.9, true);
+    const results = await categoriseAll([debit('a'), debit('b'), debit('a')]);
+    expect(results).toHaveLength(3);
+    expect(calls).toEqual([['a', 'b']]);
+  });
+
+  test('a long list is sent in parts of 1000', async () => {
+    answer = always('Food', 0.9, true);
+    const items = Array.from({ length: 1500 }, (_, index) => debit(`shop ${index}`));
+    expect(await categoriseAll(items)).toHaveLength(1500);
+    expect(calls.map((call) => call.length)).toEqual([1000, 500]);
+  });
+});
+
+describe('when the ML service has a problem, the keyword rules are used', () => {
+  const food = { category: 'Food', confidence: null, categorySource: 'RULE', needsReview: false };
+
+  test('service is down', async () => {
+    process.env.ML_SERVICE_URL = 'http://127.0.0.1:1';
+    expect(await categoriseAll([debit('SWIGGY order')])).toEqual([food]);
+  });
+
+  test('service answers with an error', async () => {
+    answer = () => ({ status: 500 });
+    expect(await categoriseAll([debit('SWIGGY order')])).toEqual([food]);
+  });
+
+  test('service answers with an unknown category', async () => {
+    answer = always('Rockets', 0.9, true);
+    expect(await categoriseAll([debit('SWIGGY order')])).toEqual([food]);
+  });
+});
+
+describe('through the API', () => {
+  const auth = (call) => call.set('Authorization', `Bearer ${token}`);
+
+  test('import saves the confidence, and a correction ends the review', async () => {
+    answer = always('Shopping', 0.2, false);
+    const csv = 'Date,Description,Reference No,Debit,Credit\n2026-01-05,unknown thing,1,50,\n';
+    await auth(request(app).post('/transactions/import'))
+      .attach('file', Buffer.from(csv), 'a.csv')
+      .expect(200);
+
+    const [saved] = (await auth(request(app).get('/transactions'))).body;
+    expect(saved).toMatchObject({ category: 'Shopping', confidence: 0.2, needsReview: true });
+
+    const corrected = await auth(request(app).put(`/transactions/${saved.id}`)).send({
+      date: '2026-01-05',
+      description: saved.description,
+      amountPaise: saved.amountPaise,
+      type: saved.type,
+      category: 'Other',
+    });
+    expect(corrected.body).toMatchObject({
+      category: 'Other',
+      confidence: null,
+      categorySource: 'USER',
+      needsReview: false,
+    });
+  });
+});

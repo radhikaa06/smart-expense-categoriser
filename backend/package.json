@@ -10,10 +10,15 @@
     "test": "jest",
     "migrate": "prisma migrate dev",
     "data:split": "node scripts/split-data.js",
-    "rules:evaluate": "node scripts/evaluate-rules.js"
+    "rules:evaluate": "node scripts/evaluate-rules.js",
+    "app:evaluate": "node scripts/evaluate-app.js",
+    "corrections:export": "node scripts/export-corrections.js"
   },
   "jest": {
-    "testEnvironment": "node"
+    "testEnvironment": "node",
+    "setupFiles": [
+      "./tests/setup.js"
+    ]
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",

@@ -1,7 +1,7 @@
 const prisma = require('../prisma');
 const { HttpError } = require('../errors');
 const { parseStatement } = require('./statementParser');
-const { categorise } = require('./keywordRules');
+const { categoriseAll } = require('./categoriser');
 
 const CHUNK_SIZE = 1000;
 const MAX_ERRORS_SHOWN = 100;
@@ -23,9 +23,11 @@ async function importStatement(userId, text) {
   for (const row of rows) {
     if (!unique.has(row.fingerprint)) unique.set(row.fingerprint, row);
   }
-  const data = [...unique.values()].map((row) => ({
+  const newRows = [...unique.values()];
+  const categories = await categoriseAll(newRows);
+  const data = newRows.map((row, index) => ({
     ...row,
-    category: categorise(row.description, row.type).category,
+    ...categories[index],
     date: new Date(row.date),
     userId,
   }));

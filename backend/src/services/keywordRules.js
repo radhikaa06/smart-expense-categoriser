@@ -116,4 +116,6 @@ function categorise(description, type) {
   return { category: 'Other', keyword: null };
 }
 
-module.exports = { CATEGORIES, categorise };
+const KEYWORDS = RULES.flatMap((rule) => rule.keywords);
+
+module.exports = { CATEGORIES, KEYWORDS, categorise };

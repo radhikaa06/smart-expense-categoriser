@@ -5,7 +5,7 @@ const requireAuth = require('../middleware/auth');
 const { transactionSchema, idSchema, monthSchema } = require('../schemas');
 const { findOwnTransaction } = require('../services/transactionAccess');
 const { importStatement } = require('../services/statementImport');
-const { categorise } = require('../services/keywordRules');
+const { categoriseAll } = require('../services/categoriser');
 const { HttpError } = require('../errors');
 const { monthRange } = require('../month');
 
@@ -45,6 +45,10 @@ router.param('id', async (req, res, next, value) => {
   next();
 });
 
+// What to save when the user picked the category. This is never a guess, so it
+// leaves the review list, and it can be used later to retrain the model.
+const chosenByUser = { confidence: null, categorySource: 'USER', needsReview: false };
+
 // Turns "2026-01-15" into a Date object for Prisma.
 function toData(input) {
   return { ...input, date: new Date(input.date) };
@@ -52,10 +56,10 @@ function toData(input) {
 
 router.post('/', async (req, res) => {
   const input = transactionSchema.parse(req.body);
-  // If the user did not choose a category, the keyword rules pick one.
-  const category = input.category ?? categorise(input.description, input.type).category;
+  // If the user did not choose a category, the model or the rules pick one.
+  const picked = input.category ? chosenByUser : (await categoriseAll([input]))[0];
   const transaction = await prisma.transaction.create({
-    data: { ...toData(input), category, userId: req.userId },
+    data: { ...toData(input), ...picked, userId: req.userId },
   });
   res.status(201).json(transaction);
 });
@@ -76,9 +80,10 @@ router.get('/:id', (req, res) => {
 
 router.put('/:id', async (req, res) => {
   const input = transactionSchema.parse(req.body);
+  const picked = input.category ? chosenByUser : (await categoriseAll([input]))[0];
   const transaction = await prisma.transaction.update({
     where: { id: req.transaction.id },
-    data: toData(input),
+    data: { ...toData(input), ...picked },
   });
   res.json(transaction);
 });

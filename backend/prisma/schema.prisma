@@ -22,18 +22,30 @@ enum TransactionType {
   CREDIT
 }
 
+// Who picked the category.
+enum CategorySource {
+  MODEL
+  RULE
+  USER
+}
+
 model Transaction {
-  id          Int             @id @default(autoincrement())
-  userId      Int
-  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
-  date        DateTime        @db.Date
-  description String
-  amountPaise Int
-  type        TransactionType
-  category    String?
+  id             Int             @id @default(autoincrement())
+  userId         Int
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date           DateTime        @db.Date
+  description    String
+  amountPaise    Int
+  type           TransactionType
+  category       String?
+  // How sure the model was, 0 to 1. Empty when a rule or the user decided.
+  confidence     Float?
+  categorySource CategorySource?
+  // Nobody was sure about the category, so the user should look at it.
+  needsReview    Boolean         @default(false)
   // Identity of an imported row. Empty for transactions added by hand.
-  fingerprint String?
-  createdAt   DateTime        @default(now())
+  fingerprint    String?
+  createdAt      DateTime        @default(now())
 
   @@unique([userId, fingerprint])
   @@index([userId, date])
