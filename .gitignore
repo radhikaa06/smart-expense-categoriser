@@ -2,6 +2,8 @@
 node_modules/
 .venv/
 __pycache__/
+.pytest_cache/
+ml-service/models-new/
 
 # Secrets
 .env
