@@ -2,11 +2,12 @@ const express = require('express');
 const multer = require('multer');
 const prisma = require('../prisma');
 const requireAuth = require('../middleware/auth');
-const { transactionSchema, idSchema } = require('../schemas');
+const { transactionSchema, idSchema, monthSchema } = require('../schemas');
 const { findOwnTransaction } = require('../services/transactionAccess');
 const { importStatement } = require('../services/statementImport');
 const { categorise } = require('../services/keywordRules');
 const { HttpError } = require('../errors');
+const { monthRange } = require('../month');
 
 const router = express.Router();
 
@@ -60,8 +61,10 @@ router.post('/', async (req, res) => {
 });
 
 router.get('/', async (req, res) => {
+  // Optional filter: /transactions?month=2026-12
+  const month = monthSchema.optional().parse(req.query.month);
   const transactions = await prisma.transaction.findMany({
-    where: { userId: req.userId },
+    where: { userId: req.userId, date: month && monthRange(month) },
     orderBy: [{ date: 'desc' }, { id: 'desc' }],
   });
   res.json(transactions);

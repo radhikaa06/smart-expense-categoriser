@@ -5,6 +5,8 @@ const { HttpError } = require('./errors');
 const healthRouter = require('./routes/health');
 const authRouter = require('./routes/auth');
 const transactionsRouter = require('./routes/transactions');
+const budgetsRouter = require('./routes/budgets');
+const reportsRouter = require('./routes/reports');
 
 const app = express();
 
@@ -12,6 +14,8 @@ app.use(express.json());
 app.use('/health', healthRouter);
 app.use('/auth', authRouter);
 app.use('/transactions', transactionsRouter);
+app.use('/budgets', budgetsRouter);
+app.use('/reports', reportsRouter);
 
 // One place for all errors. Express 5 also sends async errors here.
 app.use((error, req, res, next) => {
