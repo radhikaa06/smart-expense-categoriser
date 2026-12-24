@@ -1,3 +1,10 @@
 # Frontend
 
-React + Vite app. It will be built in Phase 5.
+React + Vite app. Start the backend first (port 4000), then:
+
+```bash
+npm install
+npm run dev
+```
+
+Open http://localhost:5173
