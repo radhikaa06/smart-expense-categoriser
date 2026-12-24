@@ -71,8 +71,8 @@ waiting for the label check.
   5 from the rules. No budget and no corrected category was saved yet.
 - Merged into main.
 - All three Vercel projects are connected to GitHub (branch main).
-- Monitoring: a daily GitHub Actions check (branch phase-6-monitoring). Tested
-  on the laptop with working and broken addresses. It has not run on GitHub yet.
+- Monitoring: a daily GitHub Actions check (merged into main). Tested
+  with working and broken addresses; the first run on GitHub passed.
 - Still to do: a budget and a correction on the live website.
 
 Notes:
