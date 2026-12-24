@@ -6,8 +6,8 @@ import TransactionForm from '../components/TransactionForm.jsx';
 import { formatDate, formatMonth, formatPaise } from '../format.js';
 import { useLoad } from '../useLoad.js';
 
-// The rules could not recognise these, so the user should look at them.
-const needsReview = (item) => !item.category || item.category === 'Other';
+// Neither the model nor the rules were sure about these. The backend decides.
+const needsReview = (item) => item.needsReview;
 
 function Row({ item, categories, onEdit, onChanged, onError }) {
   const [confirming, setConfirming] = useState(false);
@@ -25,8 +25,8 @@ function Row({ item, categories, onEdit, onChanged, onError }) {
     setBusy(false);
   }
 
-  const setCategory = (event) => {
-    const category = event.target.value;
+  // Saving a category, even the same one, tells the backend the user is sure.
+  const saveCategory = (category) =>
     run(() =>
       api.put(`/transactions/${item.id}`, {
         date: item.date.slice(0, 10),
@@ -36,7 +36,6 @@ function Row({ item, categories, onEdit, onChanged, onError }) {
         category,
       })
     );
-  };
 
   return (
     <tr>
@@ -46,13 +45,27 @@ function Row({ item, categories, onEdit, onChanged, onError }) {
         <select
           aria-label={`Category for ${item.description}`}
           value={item.category ?? 'Other'}
-          onChange={setCategory}
+          onChange={(event) => saveCategory(event.target.value)}
           disabled={busy}
         >
           {categories.map((category) => (
             <option key={category}>{category}</option>
           ))}
         </select>
+        {needsReview(item) && (
+          <div className="review-note">
+            <span>Not sure</span>
+            <button
+              type="button"
+              className="link"
+              disabled={busy}
+              aria-label={`Keep ${item.category ?? 'Other'} for ${item.description}`}
+              onClick={() => saveCategory(item.category ?? 'Other')}
+            >
+              Keep this
+            </button>
+          </div>
+        )}
       </td>
       <td className="cell-amount">
         {item.type === 'CREDIT' ? '+' : '−'}
@@ -162,7 +175,7 @@ export default function Transactions({ month, months, onMonthChange, categories,
 
       {data?.length > 0 && visible.length === 0 && (
         <EmptyState title="Nothing left to review">
-          Every transaction in {formatMonth(month)} has a category.
+          Every category in {formatMonth(month)} is confirmed or certain enough.
         </EmptyState>
       )}
 

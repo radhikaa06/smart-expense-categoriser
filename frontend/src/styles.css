@@ -385,6 +385,15 @@ th { color: var(--muted); font-size: 0.85rem; font-weight: 600; }
 .cell-date, .cell-amount, .cell-actions { white-space: nowrap; }
 .cell-description { overflow-wrap: anywhere; }
 .cell-category { width: 180px; }
+
+.review-note {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
 .cell-actions { padding-right: 0; text-align: right; }
 
 .cell-amount {
