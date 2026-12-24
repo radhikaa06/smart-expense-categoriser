@@ -1,149 +1,126 @@
-<div align="center">
+<a href="https://smart-expense-app-seven.vercel.app"><img src="docs/images/cover.png" alt="Smart Expense: the dashboard on a computer and on a phone"></a>
 
-# 💸 Smart Expense
-
-**Smart expense categorisation for Indian UPI and bank statements**
-
-Upload a bank statement. See where your money goes. Plan what comes next.
+# Smart Expense
 
 [![Tests](https://github.com/radhikaa06/smart-expense-categoriser/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/radhikaa06/smart-expense-categoriser/actions/workflows/test.yml)
 [![Live check](https://github.com/radhikaa06/smart-expense-categoriser/actions/workflows/monitor.yml/badge.svg?branch=main)](https://github.com/radhikaa06/smart-expense-categoriser/actions/workflows/monitor.yml)
 
-![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
-![Node.js](https://img.shields.io/badge/Node.js-26-3C873A?logo=nodedotjs&logoColor=white)
-![Python](https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
+A web app that reads an Indian bank or UPI statement, sorts every payment into a
+category, and turns the result into budgets, savings goals and monthly reports.
 
-### [🚀 Open the live app](https://smart-expense-app-seven.vercel.app)
+A line such as `UPI/DR/SAMPLE KIRANA STORE/groceries` becomes **Groceries**. When the app
+is not sure about a line, it asks instead of guessing silently.
 
-[Features](#-features) · [Screenshots](#-screenshots) · [How it works](#-how-it-works) · [Results](#-results) · [Run it](#-run-it-on-your-computer) · [Docs](#-more-documentation)
+**[Live app](https://smart-expense-app-seven.vercel.app)** &nbsp;|&nbsp;
+[Run it locally](#running-it-locally) &nbsp;|&nbsp;
+[API](docs/api.md) &nbsp;|&nbsp;
+[Machine learning notes](docs/machine-learning.md)
 
-<img src="docs/images/dashboard.png" alt="Dashboard with balance, income, expenses, savings, monthly budget, safe-to-spend estimate and a chart of the last six months" width="800">
+## What it does
 
-</div>
+**Import.** Upload a CSV statement. Rows that cannot be read are listed with their line
+number, and uploading the same file twice adds nothing.
 
-## 🤔 The problem
+**Categorise.** A text classifier and a set of keyword rules choose one of 11 categories.
+Uncertain rows go to a review list, where one click confirms or corrects them.
 
-Bank and UPI statements are full of lines like `UPI/DR/SAMPLE KIRANA STORE/groceries`.
-Sorting them by hand to answer "how much did I spend on food?" is slow and boring.
+**Plan.** Set a limit for the month and for single categories, with messages at 50%, 80%
+and 100%. Add savings goals and recurring payments, and the app estimates how much is safe
+to spend each day until the month ends.
 
-**Smart Expense does the sorting.** It reads the statement, gives each transaction a
-category, and asks you only when it is not sure.
+**Understand.** The dashboard, analytics page and calendar show where the money went and
+how it compares with earlier months.
 
-## ✨ Features
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/transactions.png" alt="Transaction list with search, filters and one row marked Not sure"></td>
+    <td width="50%"><img src="docs/images/budgets.png" alt="Budget cards; Shopping is over its limit"></td>
+  </tr>
+  <tr>
+    <td>Transactions, with one row waiting for review</td>
+    <td>Budgets, with Shopping over its limit</td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/analytics.png" alt="Analytics page with daily spending over 90 days"></td>
+    <td><img src="docs/images/calendar.png" alt="Calendar with income and expenses on each day"></td>
+  </tr>
+  <tr>
+    <td>Analytics for the last 90 days</td>
+    <td>Calendar, with the payments of one day</td>
+  </tr>
+</table>
 
-| | Feature | What it does |
-|:-:|---|---|
-| 📄 | **CSV upload** | Checks every row and tells you which lines could not be read |
-| 🔁 | **No duplicates** | Uploading the same file twice adds nothing new |
-| 🧠 | **Automatic categories** | A machine learning model and keyword rules work together |
-| 🙋 | **Needs review** | Transactions the app is not sure about are marked for you |
-| 📊 | **Dashboard** | Balance, income, expenses, savings, trends and short insights from your own data |
-| 🧾 | **Transactions** | Add, edit, search, filter and sort, with merchant, notes and tags |
-| 🎯 | **Budgets** | For the whole month and per category, with messages at 50%, 80% and 100% |
-| 🪙 | **Safe to spend** | An estimate of how much you can spend per day until the month ends |
-| 🐷 | **Savings goals** | A target, a date and how much to save each month |
-| 🔄 | **Recurring payments** | Rent, bills and subscriptions, with reminders inside the app |
-| 📈 | **Analytics** | Daily to yearly spending, savings rate and month-over-month changes |
-| 🗓️ | **Calendar** | Income, expenses, payments due and savings on each day |
-| 📱 | **Phone and dark mode** | Works on phone, tablet and computer, in light and dark |
+The screenshots use made-up data.
 
-**Categories:** Food · Groceries · Transport · Shopping · Bills & Recharge · Health ·
-Entertainment · Transfers · Cash · Income · Other
-
-## 📸 Screenshots
-
-All data in these pictures is made up.
-
-| Transactions | Budgets with alerts |
-|:-:|:-:|
-| <img src="docs/images/transactions.png" alt="Transaction list; one row is marked Not sure, with a Keep this link" width="420"> | <img src="docs/images/budgets.png" alt="Budget cards; Shopping is over its limit and the others show how much is left" width="420"> |
-| **Analytics** | **Calendar** |
-| <img src="docs/images/analytics.png" alt="Analytics with daily spending, income against expenses and savings" width="420"> | <img src="docs/images/calendar.png" alt="Calendar with income and expenses on each day, and the transactions of the chosen day" width="420"> |
-| **Upload** | **Phone, dark mode** |
-| <img src="docs/images/upload.png" alt="Upload result: 10 new transactions added" width="420"> | <img src="docs/images/mobile-dark.png" alt="Dashboard on a phone in dark mode" width="210"> |
-
-## 🔧 How it works
+## Architecture
 
 ```mermaid
 flowchart LR
-    U([User]) --> F["Frontend<br/>React + Vite"]
-    F -->|/api| B["Backend<br/>Node.js + Express"]
-    B --> D[("PostgreSQL<br/>Neon")]
-    B -->|descriptions| M["ML service<br/>FastAPI + scikit-learn"]
-    M -->|category + confidence| B
+    F["React app"] -->|REST| B["Express API"]
+    B --> D[("PostgreSQL")]
+    B -->|descriptions| M["FastAPI service<br/>Linear SVM"]
+    M -->|category, confidence| B
+    B -.->|if unsure or offline| K["Keyword rules"]
 ```
 
-**How a category is chosen:**
+| Part | Technology |
+|---|---|
+| Frontend | React, Vite, Recharts |
+| Backend | Node.js, Express, Prisma, Zod |
+| Machine learning | Python, FastAPI, scikit-learn |
+| Database | PostgreSQL (Neon online, Docker locally) |
+| Testing and hosting | Jest, Supertest, pytest, GitHub Actions, Vercel |
 
-```mermaid
-flowchart TD
-    A[New transaction] --> C{{"Cash or Income keyword?"}}
-    C -->|Yes| K[Use that category]
-    C -->|No| S{{"Is the model sure?"}}
-    S -->|Yes| P[Use the model's category]
-    S -->|"No, or service is down"| R{{"Any other keyword?"}}
-    R -->|Yes| K
-    R -->|No| N["Needs review:<br/>ask the user"]
-```
+### Design decisions
 
-If the ML service stops, the app keeps working with the keyword rules.
+- **Rules and a model together.** The model handles wording it has not seen before. The
+  rules handle cash withdrawals and income, which the model cannot judge from the text
+  alone, and take over completely if the ML service stops.
+- **Confidence before automation.** The model's scores are calibrated, so a low score can
+  be sent to the user for review.
+- **Money is stored as whole paise.** ₹349.50 is saved as `34950`, which avoids the
+  rounding errors of decimal numbers.
+- **Duplicates are blocked by the database.** Each imported row has a fingerprint with a
+  unique constraint, so two uploads at the same moment are also safe.
+- **Recurring payments never add themselves.** The user confirms each one, because the same
+  payment may also arrive with the next statement.
 
-## 📈 Results
+The formulas behind the dashboard are in [docs/calculations.md](docs/calculations.md).
 
-Each method was scored on the same 108 test notes, which were not used for training.
+## Model results
+
+All methods were scored on the same 108 descriptions, none of which were used in training.
 
 | Method | Accuracy | Macro F1 |
-|---|:-:|:-:|
-| Keyword rules only | 30.6% | 27.0% |
+|---|--:|--:|
+| Keyword rules | 30.6% | 27.0% |
 | Naive Bayes | 64.8% | 59.5% |
-| Logistic Regression | 68.5% | 68.7% |
 | Linear SVM | 67.6% | 67.9% |
-| Linear SVM, calibrated (used in the app) | 71.3% | 70.5% |
-| **Whole app: model + rules** | **75.0%** | **73.7%** |
+| Logistic Regression | 68.5% | 68.7% |
+| Linear SVM, calibrated | 71.3% | 70.5% |
+| **Calibrated SVM with rules (used in the app)** | **75.0%** | **73.7%** |
 
-*Accuracy* is the share of correct answers. *Macro F1* gives every category the same
-importance, so small categories count as much as big ones.
+These scores are provisional: the labels have not been fully checked by hand yet. The text
+comes from a public [Kaggle dataset](https://www.kaggle.com/datasets/prasad22/daily-transactions-dataset)
+of short handwritten notes, so accuracy on real bank statements may differ. The full
+comparison and the common mistakes are in [docs/machine-learning.md](docs/machine-learning.md).
 
-> [!IMPORTANT]
-> **These scores are provisional.** The labels have not been fully checked by a person
-> yet. The data is short, hand-written notes from a public
-> [Kaggle dataset](https://www.kaggle.com/datasets/prasad22/daily-transactions-dataset),
-> not real bank statements, so results on a real statement may be different.
+## Running it locally
 
-How the model was chosen, its mistakes and its limits: [docs/machine-learning.md](docs/machine-learning.md)
-
-## 🧰 Tech stack
-
-| Part | Built with |
-|---|---|
-| **Frontend** | React, Vite, React Router, Recharts, Lucide icons |
-| **Backend** | Node.js, Express, Prisma, Zod, JWT, bcrypt |
-| **ML service** | Python, FastAPI, scikit-learn |
-| **Database** | PostgreSQL (Docker on a laptop, Neon online) |
-| **Tests** | Jest, Supertest, pytest |
-| **Hosting and CI/CD** | Vercel, GitHub Actions |
-
-## 🚀 Run it on your computer
-
-**You need:** [Node.js 26](https://nodejs.org), [Docker Desktop](https://www.docker.com/products/docker-desktop/)
-(running) and [Python 3.14](https://www.python.org) (only for the ML service).
-
-**1. Get the code**
+You need [Node.js 26](https://nodejs.org) and
+[Docker Desktop](https://www.docker.com/products/docker-desktop/).
+[Python 3.14](https://www.python.org) is only needed for the ML service.
 
 ```bash
 git clone https://github.com/radhikaa06/smart-expense-categoriser.git
 cd smart-expense-categoriser
 ```
 
-**2. Make the settings files**
+Copy `.env.example` to `.env` and `backend/.env.example` to `backend/.env`. Choose a
+database password and write it in both files, then set `JWT_SECRET` in `backend/.env` to a
+long random text.
 
-Copy `.env.example` to `.env`, and `backend/.env.example` to `backend/.env`. Then:
-
-- choose a database password and write the same one in both files
-- in `backend/.env`, set `JWT_SECRET` to a long random text
-
-**3. Start the database and the backend**
+**Database and backend**
 
 ```bash
 docker compose up -d --wait
@@ -153,9 +130,7 @@ npm run migrate:deploy
 npm run dev
 ```
 
-Check: http://localhost:4000/health shows `{"status":"ok","database":"connected"}`
-
-**4. Start the frontend** in a second terminal, from the project folder
+**Frontend**, in a second terminal
 
 ```bash
 cd frontend
@@ -163,8 +138,8 @@ npm install
 npm run dev
 ```
 
-**5. Start the ML service** (optional) in a third terminal, from the project folder.
-Without it, the app uses only the keyword rules.
+**ML service**, in a third terminal. This one is optional; without it the app uses the
+keyword rules.
 
 ```powershell
 cd ml-service
@@ -173,93 +148,65 @@ python -m venv .venv
 .venv\Scripts\python -m uvicorn app:app --port 8000
 ```
 
-On Mac or Linux, write `.venv/bin/python` in place of `.venv\Scripts\python`.
+On macOS and Linux, use `.venv/bin/python` instead of `.venv\Scripts\python`.
 
-**6. Try it:** open http://localhost:5173, create an account and upload
-[`sample-data/sample-statement.csv`](sample-data/sample-statement.csv), a made-up statement.
+Open http://localhost:5173, create an account and upload
+[`sample-data/sample-statement.csv`](sample-data/sample-statement.csv).
 
 <details>
-<summary><b>📄 Which CSV files work?</b></summary>
+<summary>Statement format</summary>
 
 <br>
 
-The first row must have these column names. `Reference No` is optional.
+The first row must contain these column names. `Reference No` is optional.
 
 | Date | Description | Reference No | Debit | Credit |
-|---|---|---|---|---|
+|---|---|---|--:|--:|
 | 01/12/2026 | UPI/DR/SAMPLE FOOD DELIVERY/order payment | REF000000000001 | 349.00 | |
 
-- Dates like `15/01/2026` or `2026-01-15`
-- Files up to 4 MB
-- Without reference numbers, two identical payments on the same day count as one
+Dates can be written as `15/01/2026` or `2026-01-15`, and the file can be up to 4 MB.
+Without reference numbers, two identical payments on the same day are treated as one.
 
 </details>
 
-## 🧪 Tests
+## Tests
 
 ```bash
-cd backend
-npm test
+cd backend && npm test
 ```
 
 ```powershell
-cd ml-service
-.venv\Scripts\python -m pytest
+cd ml-service; .venv\Scripts\python -m pytest
 ```
 
-There are 84 backend tests and 11 ML service tests. One of them proves that a user cannot
-see, edit or delete another user's data. GitHub Actions runs them on every push.
+84 backend tests and 11 ML service tests run on every push. They cover imports,
+calculations, access control between users and the fallback to keyword rules. The frontend
+has no automated tests yet.
 
-## 🔒 Privacy and security
+## Security and privacy
 
-- Passwords are stored only as bcrypt hashes.
-- Each user can reach only their own transactions, budgets, goals and recurring payments.
-- The ML service answers only requests that carry a secret key.
-- UPI IDs, phone, account and reference numbers are masked before text is used for training.
-- Secrets and real bank data are never stored in this repository.
+Passwords are hashed with bcrypt, and every query is limited to the logged-in user. The ML
+service only accepts requests with a secret key. UPI IDs, phone numbers, account numbers and
+reference numbers are masked before any text is used for training. Real statements and
+secrets are kept out of the repository.
 
-> [!NOTE]
-> This is a student project. To try the live app, please use the sample statement,
-> not your real one.
+This is a student project, so please try the live app with the sample statement and not
+with your own.
 
-## 📁 Project structure
+## Repository
 
 ```text
-smart-expense-categoriser/
-├── frontend/        React app
-├── backend/         Express API, database schema, keyword rules, tests
-├── ml-service/      FastAPI service, training code, saved model, tests
-├── sample-data/     Made-up statement to try the app
-├── docs/            Detailed guides and images
-└── .github/         Tests on every push, daily check of the live app
+frontend/      React app
+backend/       API, database schema, keyword rules and tests
+ml-service/    Prediction service, training code and saved model
+sample-data/   Made-up statement
+docs/          API, calculations, machine learning and deployment
 ```
 
-## 📚 More documentation
+Remaining work: finish checking the labels and score the models again, test the app with 5
+to 10 people, and retrain with real corrections. Details are in [PROGRESS.md](PROGRESS.md),
+and the hosting setup is in [docs/deployment.md](docs/deployment.md).
 
-| Page | About |
-|---|---|
-| [Machine learning](docs/machine-learning.md) | Data, model comparison, confidence, common mistakes |
-| [Calculations](docs/calculations.md) | How every number on the dashboard is worked out |
-| [API](docs/api.md) | All backend addresses, with an example answer |
-| [Deployment](docs/deployment.md) | Vercel and Neon setup, limits, what to do when something fails |
-| [ML service](ml-service/README.md) | Run, train and retrain the model |
-| [Progress](PROGRESS.md) | What is done and what is next |
+## Author
 
-## 🧭 What is next
-
-- [x] Login, transactions and CSV import
-- [x] Keyword rules and machine learning model
-- [x] Budgets and dashboard
-- [x] Savings goals, recurring payments, analytics and calendar
-- [x] Online, with automatic tests, deploys and a daily check
-- [ ] Check all labels by hand and measure the scores again
-- [ ] Test with 5 to 10 people and fix what they find
-- [ ] Retrain the model with real corrections
-
----
-
-<div align="center">
-
-**BTech final year project** by [Radhika Agarwal](https://github.com/radhikaa06)
-
-</div>
+[Radhika Agarwal](https://github.com/radhikaa06), BTech final year project
