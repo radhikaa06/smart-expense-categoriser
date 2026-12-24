@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://REPLACE-WITH-BACKEND.vercel.app/:path*" },
+    { "source": "/api/:path*", "destination": "https://smart-expense-api-mauve.vercel.app/:path*" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
