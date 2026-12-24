@@ -30,7 +30,10 @@ model Transaction {
   amountPaise Int
   type        TransactionType
   category    String?
+  // Identity of an imported row. Empty for transactions added by hand.
+  fingerprint String?
   createdAt   DateTime        @default(now())
 
+  @@unique([userId, fingerprint])
   @@index([userId, date])
 }
