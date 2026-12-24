@@ -123,6 +123,11 @@ Commands from `backend/` (the ML service must be running for the first one):
 `npm run app:evaluate -- ../data/test.csv` and `npm run corrections:export`.
 See `ml-service/README.md` for training and retraining.
 
+## Phase 6: deployment (prepared, not deployed yet)
+
+Steps, limits and checks: [docs/deployment.md](docs/deployment.md). GitHub
+Actions runs the backend, ML and frontend checks on every push.
+
 ## Phase 5: frontend
 
 React + Vite app that works on phones and in dark mode:
@@ -150,7 +155,8 @@ You need Node.js and Docker Desktop (running).
 
 1. Copy `.env.example` to `.env` and `backend/.env.example` to `backend/.env`.
    Set your own password, the same one in both files, and a long random
-   `JWT_SECRET` in `backend/.env`.
+   `JWT_SECRET` in `backend/.env`. `DATABASE_URL` and `DIRECT_URL` are the same
+   on a laptop.
 2. Start the database from the project root: `docker compose up -d --wait`
 3. Set up the backend:
 

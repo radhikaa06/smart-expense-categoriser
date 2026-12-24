@@ -1,7 +1,7 @@
 # Progress
 
-Current phase: 4 (Machine learning). Phases 3 and 4 have provisional scores and
-are waiting for the label check.
+Current phase: 6 (Deployment). Phases 3 and 4 have provisional scores and are
+waiting for the label check.
 
 ## Phase 0 (Setup): done and merged into main
 - Folders, Express health endpoint, PostgreSQL via Docker Compose, first Prisma
@@ -33,7 +33,7 @@ are waiting for the label check.
 
 ## Phase 4 (Machine learning): code done, scores PROVISIONAL
 - Branch: phase-4-ml (made on top of phase-3-labelled-data). 60 Jest tests and
-  10 pytest tests passing.
+  10 pytest tests passing at that time.
 - Done: three models compared with the rules, calibrated Linear SVM saved,
   confidence limit, FastAPI service, Node client with the rules as fallback,
   review list in the app, retrain script.
@@ -43,7 +43,6 @@ are waiting for the label check.
 - After the label check: split again, train again, update every score.
 - Not done: comparison after retraining, because there are no real user
   corrections yet. Do it after the trials in Phase 7.
-- The ML service has no access key. Decide this before deployment (Phase 6).
 - Viva questions not yet answered.
 
 ## Phase 5 (Frontend): code done, 44 backend tests passing
@@ -54,6 +53,16 @@ are waiting for the label check.
   repeated upload, wrong rows, category correction, add, edit, delete, budgets,
   server stopped and restarted, expired session, wrong password.
 - No automated frontend tests. Not yet tried by a real new user.
+
+## Phase 6 (Deployment): prepared on the laptop, NOT deployed yet
+- Branch: phase-6-deployment. 61 Jest tests and 11 pytest tests passing.
+- Done: shared key for the ML service, Vercel settings, separate pooled and
+  direct database addresses, GitHub Actions workflow, docs/deployment.md.
+- The workflow steps passed on a clean copy with an empty database on Windows.
+  The workflow itself has not run on GitHub yet.
+- Still to do: Neon and Vercel accounts (student logs in), deploy, put the
+  backend address in frontend/vercel.json, monitoring, and the final test:
+  stop the database, see the error, recover.
 
 Notes:
 - Prisma is pinned to 6.19.3 (simpler setup for a CommonJS project).
