@@ -75,14 +75,14 @@ waiting for the label check.
   with working and broken addresses; the first run on GitHub passed.
 - Still to do: a budget and a correction on the live website.
 
-## Finance upgrade: done on a laptop, not online yet
+## Finance upgrade: live since 2026-12-24
 - Branch: fintech-upgrade (made on top of ui-refresh). 84 Jest tests passing.
 - The student asked for more than the first scope: new design, dashboard with
   charts and insights, transaction filters with merchant, notes and tags,
   budget alerts, savings goals, daily safe-to-spend, recurring payments,
   analytics and a calendar.
 - Database: migration add_finance_features. It only adds tables and columns, so
-  no data is lost. It must run on Neon BEFORE the new backend goes online.
+  no data is lost. It ran on Neon before the new backend went online.
 - Checked in a browser with a script: the full flow, phone, tablet and computer
   sizes, light and dark mode. No automated frontend tests in the repository.
 - Limits: "Total balance" is income minus expenses in the app, not the real bank
