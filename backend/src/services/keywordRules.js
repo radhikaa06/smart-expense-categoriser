@@ -1,0 +1,118 @@
+// Keyword rules: the first rule with a matching keyword decides the category.
+// The order matters. For example "swiggy instamart" must become Groceries,
+// so Groceries is checked before Food.
+
+const CATEGORIES = [
+  'Food',
+  'Groceries',
+  'Transport',
+  'Shopping',
+  'Bills & Recharge',
+  'Health',
+  'Entertainment',
+  'Transfers',
+  'Cash',
+  'Income',
+  'Other',
+];
+
+const RULES = [
+  { category: 'Cash', keywords: ['atm', 'cash'] },
+  {
+    category: 'Income',
+    // Only money coming in can be income. "interest" on a debit is a charge.
+    type: 'CREDIT',
+    keywords: ['salary', 'refund', 'cashback', 'interest', 'dividend', 'reversal'],
+  },
+  {
+    category: 'Bills & Recharge',
+    keywords: [
+      'recharge', 'airtel', 'jio', 'vodafone', 'bsnl', 'electricity', 'bescom',
+      'bill', 'billpay', 'bbps', 'broadband', 'fibernet', 'dth', 'tata play',
+      'gas', 'indane', 'water', 'postpaid', 'prepaid', 'wifi',
+    ],
+  },
+  {
+    category: 'Groceries',
+    keywords: [
+      'blinkit', 'zepto', 'bigbasket', 'instamart', 'dmart', 'jiomart', 'kirana',
+      'grocery', 'groceries', 'supermarket', 'reliance fresh', 'milk', 'dairy',
+      'vegetable', 'vegetables',
+    ],
+  },
+  {
+    category: 'Food',
+    keywords: [
+      'swiggy', 'zomato', 'dominos', 'mcdonalds', 'kfc', 'pizza', 'burger',
+      'restaurant', 'cafe', 'starbucks', 'chai', 'tea', 'bakery', 'dhaba',
+      'sweets', 'haldiram', 'subway', 'biryani', 'canteen', 'mess', 'juice',
+      'food',
+    ],
+  },
+  {
+    category: 'Transport',
+    keywords: [
+      'uber', 'ola', 'rapido', 'irctc', 'metro', 'redbus', 'petrol', 'fuel',
+      'indian oil', 'iocl', 'hpcl', 'bpcl', 'fastag', 'toll', 'parking',
+      'makemytrip', 'goibibo', 'indigo', 'air india', 'railway', 'railways',
+    ],
+  },
+  {
+    category: 'Health',
+    keywords: [
+      'pharmacy', 'pharma', 'medical', 'medicine', 'medicines', 'hospital',
+      'clinic', 'apollo', '1mg', 'pharmeasy', 'netmeds', 'diagnostic',
+      'diagnostics', 'pathlabs', 'dental', 'dentist', 'doctor', 'medplus',
+      'practo',
+    ],
+  },
+  {
+    category: 'Entertainment',
+    keywords: [
+      'netflix', 'hotstar', 'spotify', 'bookmyshow', 'pvr', 'inox',
+      'prime video', 'youtube', 'sonyliv', 'zee5', 'steam', 'google play',
+      'cinema', 'movie',
+    ],
+  },
+  {
+    category: 'Shopping',
+    keywords: [
+      'amazon', 'flipkart', 'myntra', 'ajio', 'meesho', 'nykaa', 'decathlon',
+      'reliance digital', 'croma', 'tatacliq', 'tata cliq', 'snapdeal',
+      'lifestyle', 'pantaloons', 'zara', 'mall', 'firstcry',
+    ],
+  },
+  {
+    category: 'Transfers',
+    keywords: ['transfer', 'trf', 'imps', 'neft', 'rtgs', 'self'],
+  },
+];
+
+// Lower case, and every run of other characters becomes one space, so
+// "UPI/DR/SWIGGY-Order" turns into " upi dr swiggy order ".
+function normalise(text) {
+  return ` ${text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()} `;
+}
+
+/**
+ * Picks a category for a transaction description.
+ *
+ * @param {string} description - text from the statement
+ * @param {'DEBIT' | 'CREDIT'} type
+ * @returns {{ category: string, keyword: string | null }} the keyword that
+ *   matched, or null with category "Other" when nothing matched
+ */
+function categorise(description, type) {
+  const text = normalise(description);
+
+  for (const rule of RULES) {
+    if (rule.type && rule.type !== type) continue;
+
+    // Spaces on both sides mean whole words only: "ola" does not match "cola".
+    const keyword = rule.keywords.find((word) => text.includes(` ${word} `));
+    if (keyword) return { category: rule.category, keyword };
+  }
+  return { category: 'Other', keyword: null };
+}
+
+module.exports = { CATEGORIES, categorise };

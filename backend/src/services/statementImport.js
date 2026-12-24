@@ -1,6 +1,7 @@
 const prisma = require('../prisma');
 const { HttpError } = require('../errors');
 const { parseStatement } = require('./statementParser');
+const { categorise } = require('./keywordRules');
 
 const CHUNK_SIZE = 1000;
 const MAX_ERRORS_SHOWN = 100;
@@ -24,6 +25,7 @@ async function importStatement(userId, text) {
   }
   const data = [...unique.values()].map((row) => ({
     ...row,
+    category: categorise(row.description, row.type).category,
     date: new Date(row.date),
     userId,
   }));

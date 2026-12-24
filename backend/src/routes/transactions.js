@@ -5,6 +5,7 @@ const requireAuth = require('../middleware/auth');
 const { transactionSchema, idSchema } = require('../schemas');
 const { findOwnTransaction } = require('../services/transactionAccess');
 const { importStatement } = require('../services/statementImport');
+const { categorise } = require('../services/keywordRules');
 const { HttpError } = require('../errors');
 
 const router = express.Router();
@@ -50,8 +51,10 @@ function toData(input) {
 
 router.post('/', async (req, res) => {
   const input = transactionSchema.parse(req.body);
+  // If the user did not choose a category, the keyword rules pick one.
+  const category = input.category ?? categorise(input.description, input.type).category;
   const transaction = await prisma.transaction.create({
-    data: { ...toData(input), userId: req.userId },
+    data: { ...toData(input), category, userId: req.userId },
   });
   res.status(201).json(transaction);
 });

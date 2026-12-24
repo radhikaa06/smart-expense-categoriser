@@ -85,6 +85,7 @@ describe('POST /transactions/import', () => {
     });
     expect(saved.amountPaise).toBe(124050);
     expect(saved.type).toBe('DEBIT');
+    expect(saved.category).toBe('Groceries');
   });
 
   test('uploading the same file twice adds nothing new', async () => {
