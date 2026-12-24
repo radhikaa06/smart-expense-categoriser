@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 export function Loading() {
   return (
     <p className="state" role="status">
+      <span className="spinner" aria-hidden="true" />
       Loading…
     </p>
   );

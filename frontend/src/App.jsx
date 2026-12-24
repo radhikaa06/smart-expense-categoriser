@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Navigate, NavLink, Route, Routes, useNavigate } from 'react-router-dom';
 import { api, clearToken, getToken } from './api.js';
+import Brand from './components/Brand.jsx';
+import Icon from './components/Icon.jsx';
 import { ErrorState, Loading } from './components/States.jsx';
 import { today } from './format.js';
 import Budgets from './pages/Budgets.jsx';
@@ -50,16 +52,22 @@ function Home({ onLogout }) {
   return (
     <>
       <header className="topbar">
-        <span className="brand">Smart Expense</span>
+        <Brand />
         <nav aria-label="Main">
           <NavLink to="/" end>
-            Dashboard
+            <Icon name="dashboard" /> Dashboard
           </NavLink>
-          <NavLink to="/upload">Upload</NavLink>
-          <NavLink to="/transactions">Transactions</NavLink>
-          <NavLink to="/budgets">Budgets</NavLink>
+          <NavLink to="/upload">
+            <Icon name="upload" /> Upload
+          </NavLink>
+          <NavLink to="/transactions">
+            <Icon name="transactions" /> Transactions
+          </NavLink>
+          <NavLink to="/budgets">
+            <Icon name="budgets" /> Budgets
+          </NavLink>
         </nav>
-        <button type="button" className="link" onClick={onLogout}>
+        <button type="button" className="link log-out" onClick={onLogout}>
           Log out
         </button>
       </header>

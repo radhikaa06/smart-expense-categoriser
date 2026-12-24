@@ -9,6 +9,10 @@ import { useLoad } from '../useLoad.js';
 export default function Dashboard({ month, months, onMonthChange }) {
   const { data, error, loading, reload } = useLoad(`/reports/summary?month=${month}`);
   const net = data ? data.receivedPaise - data.spentPaise : 0;
+  // Only useful while less went out than came in.
+  const usedPercent = net >= 0 && data?.receivedPaise > 0
+    ? Math.round((data.spentPaise / data.receivedPaise) * 100)
+    : null;
 
   return (
     <>
@@ -32,20 +36,30 @@ export default function Dashboard({ month, months, onMonthChange }) {
 
       {data?.transactionCount > 0 && (
         <>
-          <dl className="tiles">
-            <div className="card">
-              <dt>Spent</dt>
-              <dd>{formatPaise(data.spentPaise)}</dd>
-            </div>
-            <div className="card">
-              <dt>Received</dt>
-              <dd>{formatPaise(data.receivedPaise)}</dd>
-            </div>
-            <div className="card">
-              <dt>{net < 0 ? 'Spent more than received' : 'Left over'}</dt>
-              <dd>{formatPaise(Math.abs(net))}</dd>
-            </div>
-          </dl>
+          <section className="summary" aria-label={`Summary for ${formatMonth(month)}`}>
+            <dl>
+              <div className="summary-main">
+                <dt>Spent in {formatMonth(month)}</dt>
+                <dd>{formatPaise(data.spentPaise)}</dd>
+              </div>
+              <div>
+                <dt>Received</dt>
+                <dd>{formatPaise(data.receivedPaise)}</dd>
+              </div>
+              <div>
+                <dt>{net < 0 ? 'Spent more than received' : 'Left over'}</dt>
+                <dd>{formatPaise(Math.abs(net))}</dd>
+              </div>
+            </dl>
+            {usedPercent !== null && (
+              <div className="summary-used">
+                <div className="summary-meter" aria-hidden="true">
+                  <span style={{ width: `${usedPercent}%` }} />
+                </div>
+                <p>You spent {usedPercent}% of the money you received.</p>
+              </div>
+            )}
+          </section>
 
           <section className="card">
             <h2>Spending by category</h2>

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { api } from '../api.js';
+import { CategoryIcon } from '../components/Icon.jsx';
 import MonthPicker from '../components/MonthPicker.jsx';
 import { EmptyState, ErrorState, FormError, Loading } from '../components/States.jsx';
 import TransactionForm from '../components/TransactionForm.jsx';
@@ -38,9 +39,14 @@ function Row({ item, categories, onEdit, onChanged, onError }) {
     );
 
   return (
-    <tr>
+    <tr className={needsReview(item) ? 'unsure' : undefined}>
       <td className="cell-date">{formatDate(item.date)}</td>
-      <td className="cell-description">{item.description}</td>
+      <td className="cell-description">
+        <span className="with-icon">
+          <CategoryIcon category={item.category ?? 'Other'} />
+          {item.description}
+        </span>
+      </td>
       <td className="cell-category">
         <select
           aria-label={`Category for ${item.description}`}
@@ -54,7 +60,7 @@ function Row({ item, categories, onEdit, onChanged, onError }) {
         </select>
         {needsReview(item) && (
           <div className="review-note">
-            <span>Not sure</span>
+            <span className="tag">Not sure</span>
             <button
               type="button"
               className="link"
@@ -67,7 +73,7 @@ function Row({ item, categories, onEdit, onChanged, onError }) {
           </div>
         )}
       </td>
-      <td className="cell-amount">
+      <td className={item.type === 'CREDIT' ? 'cell-amount credit' : 'cell-amount'}>
         {item.type === 'CREDIT' ? '+' : '−'}
         {formatPaise(item.amountPaise)}
       </td>

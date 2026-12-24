@@ -1,4 +1,5 @@
 import { formatPaise } from '../format.js';
+import { CategoryIcon } from './Icon.jsx';
 
 // Under 80% is fine, 80% to 100% is a warning, above 100% is over budget.
 function getStatus({ spentPaise, limitPaise }) {
@@ -17,7 +18,10 @@ export default function BudgetMeter({ budget, children }) {
   return (
     <li className="budget">
       <div className="budget-head">
-        <strong>{budget.category}</strong>
+        <span className="with-icon">
+          <CategoryIcon category={budget.category} />
+          <strong>{budget.category}</strong>
+        </span>
         <span className={`budget-status ${status.level}`}>{status.text}</span>
       </div>
       <div className={`meter ${status.level}`} aria-hidden="true">

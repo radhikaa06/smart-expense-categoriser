@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api.js';
+import Icon from '../components/Icon.jsx';
 import { FormError } from '../components/States.jsx';
 
 const MAX_BYTES = 4 * 1024 * 1024;
@@ -10,6 +11,7 @@ export default function Upload({ onImported }) {
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
   const [uploading, setUploading] = useState(false);
+  const [dragging, setDragging] = useState(false);
 
   function choose(event) {
     setFile(event.target.files[0] ?? null);
@@ -46,8 +48,19 @@ export default function Upload({ onImported }) {
       </div>
 
       <form className="card" onSubmit={submit}>
-        <label>
-          <span>Bank statement (.csv, up to 4 MB)</span>
+        {/* The invisible file input covers the whole box, so a click and a
+            dropped file both reach it. */}
+        <label
+          className={dragging ? 'drop-box dragging' : 'drop-box'}
+          onDragEnter={() => setDragging(true)}
+          onDragLeave={() => setDragging(false)}
+          onDrop={() => setDragging(false)}
+        >
+          <Icon name={file ? 'file' : 'upload'} />
+          <span className="drop-title">
+            {file ? file.name : 'Choose your bank statement, or drop it here'}
+          </span>
+          <span className="muted">{file ? 'Click to choose another file' : '.csv, up to 4 MB'}</span>
           <input type="file" accept=".csv,text/csv" onChange={choose} />
         </label>
         <p className="muted">
@@ -69,10 +82,16 @@ export default function Upload({ onImported }) {
               ? `${result.imported} new ${result.imported === 1 ? 'transaction' : 'transactions'} added`
               : 'Nothing new was added'}
           </h2>
-          <ul className="plain">
-            <li>{result.totalRows} rows in the file</li>
-            <li>{result.duplicates} already added before, skipped</li>
-            <li>{result.failed} could not be read</li>
+          <ul className="counts">
+            <li>
+              <strong>{result.totalRows}</strong> rows in the file
+            </li>
+            <li>
+              <strong>{result.duplicates}</strong> already added before, skipped
+            </li>
+            <li>
+              <strong>{result.failed}</strong> could not be read
+            </li>
           </ul>
 
           {result.errors.length > 0 && (
