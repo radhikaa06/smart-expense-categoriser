@@ -87,6 +87,42 @@ Measured on 108 test notes (432 train, seed 42). Read them with these limits:
 file. It does not use the keyword rules, so the rules are not marking their own
 work.
 
+## Phase 4: machine learning (scores provisional)
+
+A Python service (`ml-service/`) gives a category and a confidence. Same 108
+test notes for everyone, and the same limits as in Phase 3: unchecked labels,
+hand-written notes instead of bank narrations, few rows in some categories.
+
+| Method | Test accuracy | Test macro F1 |
+| ------ | ------------- | ------------- |
+| Keyword rules | 30.6% | 27.0% |
+| Naive Bayes | 64.8% | 59.5% |
+| Logistic Regression | 68.5% | 68.7% |
+| Linear SVM | 67.6% | 67.9% |
+| Linear SVM, calibrated (saved model) | 71.3% | 70.5% |
+| Whole app: saved model + rules | 75.0% | 73.7% |
+
+- **Why Linear SVM:** it had the best macro F1 in cross-validation on the train
+  part (63.9%, Logistic Regression 63.4%). The two are very close. The choice
+  was made on train, not on the test scores above.
+- **Calibration:** an SVM gives a distance, not a chance. Calibration turns it
+  into a confidence.
+- **Confidence limit 0.35:** the lowest limit where at least 80% of the accepted
+  answers were right on train. On test the app filled in 73% of the rows by
+  itself and 87% of those were right. The rest go to "Needs review".
+- **Common mistakes:** words never seen in training (medicine names go to
+  Shopping, but with low confidence), and dishes sold by weight (sweets "half
+  kg" go to Groceries).
+
+How the app decides: a Cash or Income keyword wins first (the model has never
+seen Cash and does not know if money came in or went out), then the model if it
+is sure, then any other keyword, and otherwise the user is asked. If the ML
+service is down, only the rules are used.
+
+Commands from `backend/` (the ML service must be running for the first one):
+`npm run app:evaluate -- ../data/test.csv` and `npm run corrections:export`.
+See `ml-service/README.md` for training and retraining.
+
 ## Phase 5: frontend
 
 React + Vite app that works on phones and in dark mode:
@@ -94,7 +130,7 @@ React + Vite app that works on phones and in dark mode:
 - **Login:** create an account or log in.
 - **Upload:** send a CSV and see new, repeated and wrong rows.
 - **Transactions:** correct a category, add, edit, delete, and see only the
-  rows that need review (the ones the rules could not recognise).
+  rows that need review (neither the model nor the rules were sure).
 - **Budgets:** a monthly limit per category, with a warning from 80% and when
   it is crossed.
 - **Dashboard:** money spent and received, spending by category, budgets.
@@ -130,7 +166,9 @@ You need Node.js and Docker Desktop (running).
 
    Expected: `{"status":"ok","database":"connected"}`
 
-5. In a second terminal, start the frontend and open http://localhost:5173
+5. Optional, for better categories: start the ML service in another terminal
+   (steps in `ml-service/README.md`). Without it the keyword rules are used.
+6. In one more terminal, start the frontend and open http://localhost:5173
 
    ```bash
    cd frontend
