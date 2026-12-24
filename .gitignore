@@ -21,3 +21,6 @@ data/
 # Bank statements: only fake sample files may be committed
 *.csv
 !sample-data/*.csv
+
+# Vercel project link on this computer
+.vercel/
