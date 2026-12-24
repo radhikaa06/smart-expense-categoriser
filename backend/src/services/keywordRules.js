@@ -22,7 +22,7 @@ const RULES = [
     category: 'Income',
     // Only money coming in can be income. "interest" on a debit is a charge.
     type: 'CREDIT',
-    keywords: ['salary', 'refund', 'cashback', 'interest', 'dividend', 'reversal'],
+    keywords: ['salary', 'refund', 'cashback', 'interest', 'dividend', 'reversal', 'stocks'],
   },
   {
     category: 'Bills & Recharge',
@@ -37,7 +37,7 @@ const RULES = [
     keywords: [
       'blinkit', 'zepto', 'bigbasket', 'instamart', 'dmart', 'jiomart', 'kirana',
       'grocery', 'groceries', 'supermarket', 'reliance fresh', 'milk', 'dairy',
-      'vegetable', 'vegetables',
+      'vegetable', 'vegetables', 'bread', 'paneer', 'biscuits',
     ],
   },
   {
@@ -46,7 +46,7 @@ const RULES = [
       'swiggy', 'zomato', 'dominos', 'mcdonalds', 'kfc', 'pizza', 'burger',
       'restaurant', 'cafe', 'starbucks', 'chai', 'tea', 'bakery', 'dhaba',
       'sweets', 'haldiram', 'subway', 'biryani', 'canteen', 'mess', 'juice',
-      'food',
+      'food', 'veg', 'fried rice',
     ],
   },
   {
@@ -55,6 +55,7 @@ const RULES = [
       'uber', 'ola', 'rapido', 'irctc', 'metro', 'redbus', 'petrol', 'fuel',
       'indian oil', 'iocl', 'hpcl', 'bpcl', 'fastag', 'toll', 'parking',
       'makemytrip', 'goibibo', 'indigo', 'air india', 'railway', 'railways',
+      'auto', 'bus', 'station', 'travels',
     ],
   },
   {
@@ -63,7 +64,7 @@ const RULES = [
       'pharmacy', 'pharma', 'medical', 'medicine', 'medicines', 'hospital',
       'clinic', 'apollo', '1mg', 'pharmeasy', 'netmeds', 'diagnostic',
       'diagnostics', 'pathlabs', 'dental', 'dentist', 'doctor', 'medplus',
-      'practo',
+      'practo', 'strepsils', 'tablet', 'gloves',
     ],
   },
   {
@@ -79,7 +80,7 @@ const RULES = [
     keywords: [
       'amazon', 'flipkart', 'myntra', 'ajio', 'meesho', 'nykaa', 'decathlon',
       'reliance digital', 'croma', 'tatacliq', 'tata cliq', 'snapdeal',
-      'lifestyle', 'pantaloons', 'zara', 'mall', 'firstcry',
+      'lifestyle', 'pantaloons', 'zara', 'mall', 'firstcry', 'purse',
     ],
   },
   {

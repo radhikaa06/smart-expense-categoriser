@@ -20,6 +20,14 @@ describe('keyword rules', () => {
     expect(category('JIO prepaid')).toBe('Bills & Recharge');
   });
 
+  test('keywords learned from the train notes do not break older matches', () => {
+    expect(category('ola auto to station')).toBe('Transport');
+    expect(category('auto to hospital')).toBe('Transport');
+    expect(category('INDIAN OIL petrol pump')).toBe('Transport');
+    expect(category('veg fried rice')).toBe('Food');
+    expect(category('Reliance Stocks', 'CREDIT')).toBe('Income');
+  });
+
   test('the more specific rule wins', () => {
     expect(category('SWIGGY INSTAMART')).toBe('Groceries');
     expect(category('AMAZON PAY mobile recharge')).toBe('Bills & Recharge');
