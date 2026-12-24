@@ -123,7 +123,9 @@ Commands from `backend/` (the ML service must be running for the first one):
 `npm run app:evaluate -- ../data/test.csv` and `npm run corrections:export`.
 See `ml-service/README.md` for training and retraining.
 
-## Phase 6: deployment (prepared, not deployed yet)
+## Phase 6: deployment
+
+Live website: https://smart-expense-app-seven.vercel.app
 
 Steps, limits and checks: [docs/deployment.md](docs/deployment.md). GitHub
 Actions runs the backend, ML and frontend checks on every push.

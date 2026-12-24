@@ -50,11 +50,14 @@ Create them in this order. "Root Directory" is chosen while importing the repo.
   `backend/`) sends all secrets to the projects. `ML_SERVICE_URL` is not a
   secret and is added by hand.
 - `DIRECT_URL` is not needed on Vercel. Only migrations use it.
-- Before the frontend: put the backend address in `frontend/vercel.json` in
-  place of `REPLACE-WITH-BACKEND`.
+- The backend address is written in `frontend/vercel.json`. Change it there if
+  the backend moves.
+- `framework` in each `vercel.json` is needed: without it Vercel uploads the
+  files but every address answers 404.
 - Set real secrets for Production only, not for Preview.
 
-After this, Vercel deploys again on every push to `main`. GitHub Actions
+Deploy from the project folder with `npx vercel@69 deploy --prod`. Automatic
+deploys on a push are not connected yet. GitHub Actions
 (`.github/workflows/test.yml`) runs all tests on every push.
 
 ## 3. Check
@@ -69,6 +72,8 @@ After this, Vercel deploys again on every push to `main`. GitHub Actions
 
 - Vercel project -> Logs. They stay for 1 hour only, so look soon.
 - `/health` 503: the backend works but the database does not answer.
+- A new version is broken: in `backend/`, `npx vercel@69 promote <old address>`
+  puts the older version back. Tried on 2026-12-24.
 - Log line "ML service not available, using keyword rules": the app still
   works, but categories come from the rules.
 - Do not call the backend `/health` every few minutes from a monitoring

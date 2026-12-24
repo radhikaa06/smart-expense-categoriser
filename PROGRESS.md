@@ -54,15 +54,20 @@ waiting for the label check.
   server stopped and restarted, expired session, wrong password.
 - No automated frontend tests. Not yet tried by a real new user.
 
-## Phase 6 (Deployment): prepared on the laptop, NOT deployed yet
+## Phase 6 (Deployment): live, Phase 6 not finished
 - Branch: phase-6-deployment. 63 Jest tests and 11 pytest tests passing.
 - Done: shared key for the ML service, Vercel settings, separate pooled and
   direct database addresses, GitHub Actions workflow, docs/deployment.md.
 - The workflow steps passed on a clean copy with an empty database on Windows.
   The workflow has also passed on GitHub.
-- Still to do: Neon and Vercel accounts (student logs in), deploy, put the
-  backend address in frontend/vercel.json, monitoring, and the final test:
-  stop the database, see the error, recover.
+- Live since 2026-12-24: https://smart-expense-app-seven.vercel.app
+- Checked live: website opens, backend and database connected, ML service
+  answers with the right key and refuses a wrong one (401).
+- Failure test, live: a backend version with a wrong database address was
+  promoted. `/health` gave 503 "disconnected" and the website still opened.
+  After promoting the good version, `/health` gave 200 again.
+- Still to do: full flow on the live website (register, upload, dashboard),
+  automatic deploys from GitHub, monitoring, merge into main.
 
 Notes:
 - Prisma is pinned to 6.19.3 (simpler setup for a CommonJS project).
