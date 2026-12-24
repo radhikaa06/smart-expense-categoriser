@@ -51,7 +51,7 @@ All data in these pictures is made up.
 
 | Transactions | Budgets |
 |:-:|:-:|
-| <img src="docs/images/transactions.png" alt="Transaction list; one row is marked Not sure, with a Keep this link" width="420"> | <img src="docs/images/budgets.png" alt="Budget bars; Food and Groceries show a warning because little is left" width="420"> |
+| <img src="docs/images/transactions.png" alt="Transaction list; one row is marked Not sure, with a Keep this link" width="420"> | <img src="docs/images/budgets.png" alt="Budget bars; Food is over its limit and Groceries is close to it" width="420"> |
 | **Upload** | **Phone, dark mode** |
 | <img src="docs/images/upload.png" alt="Upload result: 10 new transactions added" width="420"> | <img src="docs/images/mobile-dark.png" alt="Dashboard on a phone in dark mode" width="210"> |
 
