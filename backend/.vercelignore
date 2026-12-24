@@ -1,0 +1,7 @@
+# Never upload secrets or local files
+.env
+.env.*
+node_modules
+tests
+scripts
+coverage

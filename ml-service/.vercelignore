@@ -1,0 +1,10 @@
+# Never upload secrets or local files
+.env
+.env.*
+.venv
+__pycache__
+.pytest_cache
+tests
+models-new
+train.py
+retrain.py

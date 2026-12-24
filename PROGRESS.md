@@ -55,11 +55,11 @@ waiting for the label check.
 - No automated frontend tests. Not yet tried by a real new user.
 
 ## Phase 6 (Deployment): prepared on the laptop, NOT deployed yet
-- Branch: phase-6-deployment. 61 Jest tests and 11 pytest tests passing.
+- Branch: phase-6-deployment. 63 Jest tests and 11 pytest tests passing.
 - Done: shared key for the ML service, Vercel settings, separate pooled and
   direct database addresses, GitHub Actions workflow, docs/deployment.md.
 - The workflow steps passed on a clean copy with an empty database on Windows.
-  The workflow itself has not run on GitHub yet.
+  The workflow has also passed on GitHub.
 - Still to do: Neon and Vercel accounts (student logs in), deploy, put the
   backend address in frontend/vercel.json, monitoring, and the final test:
   stop the database, see the error, recover.

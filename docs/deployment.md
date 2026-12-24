@@ -25,11 +25,12 @@ Limits change. Check them again before deploying.
 ## 1. Neon
 
 1. Create a project. Choose the region closest to the Vercel functions region.
-2. Copy two connection strings: the pooled one (its host has `-pooler`) and the
-   direct one (without `-pooler`).
-3. Add `&connect_timeout=15` to both, so a sleeping database has time to wake up.
-4. Create the tables from a laptop. Put both strings in `backend/.env.neon`
-   (ignored by Git) as `DATABASE_URL` and `DIRECT_URL`, then in `backend/`:
+2. On the project page press "Connect" and copy the address.
+3. In `backend/` run `node scripts/set-secrets.js neon` and paste it. The text
+   stays hidden. The script saves the pooled address (for the app), the direct
+   address (for migrations) and two new random keys in `backend/.env.neon`,
+   which Git ignores.
+4. Create the tables, in `backend/`:
    `node --env-file=.env.neon node_modules/prisma/build/index.js migrate deploy`
 
 Run step 4 again whenever a new migration is added. It is not part of the
@@ -41,13 +42,14 @@ Create them in this order. "Root Directory" is chosen while importing the repo.
 
 | Project | Root Directory | Environment variables |
 | ------- | -------------- | --------------------- |
-| ML service | `ml-service` | `ML_API_KEY` |
-| Backend | `backend` | `DATABASE_URL` (pooled), `DIRECT_URL` (direct), `JWT_SECRET`, `ML_SERVICE_URL`, `ML_API_KEY` |
-| Frontend | `frontend` | none |
+| `smart-expense-ml` | `ml-service` | `ML_API_KEY` |
+| `smart-expense-api` | `backend` | `DATABASE_URL` (pooled), `JWT_SECRET`, `ML_SERVICE_URL`, `ML_API_KEY` |
+| `smart-expense-app` | `frontend` | none |
 
-- Make `JWT_SECRET` and `ML_API_KEY` with
-  `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`,
-  one new value for each. `ML_API_KEY` is the same in both projects.
+- After `npx vercel@69 login`, `node scripts/set-secrets.js vercel` (in
+  `backend/`) sends all secrets to the projects. `ML_SERVICE_URL` is not a
+  secret and is added by hand.
+- `DIRECT_URL` is not needed on Vercel. Only migrations use it.
 - Before the frontend: put the backend address in `frontend/vercel.json` in
   place of `REPLACE-WITH-BACKEND`.
 - Set real secrets for Production only, not for Preview.
