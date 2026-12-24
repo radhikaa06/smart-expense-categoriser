@@ -27,6 +27,31 @@ mistakes, track monthly budgets and view a simple dashboard.
 
 Send the token as `Authorization: Bearer <token>`.
 
+## Phase 2: CSV import
+
+`POST /transactions/import` (login needed) takes one `.csv` file, up to 4 MB,
+in a form field named `file`.
+
+- Columns: `Date, Description, Reference No, Debit, Credit`
+  (`Reference No` is optional). Dates like `15/01/2026` or `2026-01-15`.
+- Every row is checked. Bad rows are reported with their line number and the
+  good rows are still saved.
+- Duplicates are skipped, both inside the file and against earlier uploads,
+  so uploading the same file twice adds nothing new.
+
+Example response:
+
+```json
+{ "totalRows": 10, "imported": 8, "duplicates": 1, "failed": 1,
+  "errors": [{ "row": 5, "message": "Debit is not a valid amount" }] }
+```
+
+`sample-data/sample-statement.csv` is a made-up statement for trying this out.
+
+Known limit: a row is identified by its date, amount, type, description and
+reference number. If a statement has no reference numbers, two identical
+payments on the same day are treated as one.
+
 ## How to run
 
 You need Node.js and Docker Desktop (running).
