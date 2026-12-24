@@ -70,8 +70,8 @@ waiting for the label check.
   then held 10 transactions from the sample file: 5 categories from the model,
   5 from the rules. No budget and no corrected category was saved yet.
 - Merged into main.
-- Still to do: a budget and a correction on the live website, automatic deploys
-  from GitHub, monitoring.
+- All three Vercel projects are connected to GitHub (branch main).
+- Still to do: a budget and a correction on the live website, monitoring.
 
 Notes:
 - Prisma is pinned to 6.19.3 (simpler setup for a CommonJS project).

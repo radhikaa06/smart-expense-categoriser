@@ -56,8 +56,9 @@ Create them in this order. "Root Directory" is chosen while importing the repo.
   files but every address answers 404.
 - Set real secrets for Production only, not for Preview.
 
-Deploy from the project folder with `npx vercel@69 deploy --prod`. Automatic
-deploys on a push are not connected yet. GitHub Actions
+All three projects are connected to this repository, each with its own Root
+Directory. A push to `main` starts a new live version of each. Vercel does not
+wait for the tests, so merge into `main` only after they pass. GitHub Actions
 (`.github/workflows/test.yml`) runs all tests on every push.
 
 ## 3. Check
