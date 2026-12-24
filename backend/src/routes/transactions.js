@@ -2,7 +2,7 @@ const express = require('express');
 const multer = require('multer');
 const prisma = require('../prisma');
 const requireAuth = require('../middleware/auth');
-const { transactionSchema, idSchema, monthSchema } = require('../schemas');
+const { transactionSchema, transactionQuerySchema, idSchema } = require('../schemas');
 const { findOwnTransaction } = require('../services/transactionAccess');
 const { importStatement } = require('../services/statementImport');
 const { categoriseAll } = require('../services/categoriser');
@@ -49,6 +49,13 @@ router.param('id', async (req, res, next, value) => {
 // leaves the review list, and it can be used later to retrain the model.
 const chosenByUser = { confidence: null, categorySource: 'USER', needsReview: false };
 
+const SORTING = {
+  newest: [{ date: 'desc' }, { id: 'desc' }],
+  oldest: [{ date: 'asc' }, { id: 'asc' }],
+  highest: [{ amountPaise: 'desc' }, { id: 'desc' }],
+  lowest: [{ amountPaise: 'asc' }, { id: 'desc' }],
+};
+
 // Turns "2026-01-15" into a Date object for Prisma.
 function toData(input) {
   return { ...input, date: new Date(input.date) };
@@ -65,12 +72,23 @@ router.post('/', async (req, res) => {
 });
 
 router.get('/', async (req, res) => {
-  // Optional filter: /transactions?month=2026-12
-  const month = monthSchema.optional().parse(req.query.month);
-  const transactions = await prisma.transaction.findMany({
-    where: { userId: req.userId, date: month && monthRange(month) },
-    orderBy: [{ date: 'desc' }, { id: 'desc' }],
-  });
+  // All filters are optional, for example /transactions?month=2026-12&type=DEBIT
+  const { month, from, to, category, type, search, sort } = transactionQuerySchema.parse(req.query);
+  const where = { userId: req.userId, category, type };
+  if (month) where.date = monthRange(month);
+  else if (from || to) {
+    where.date = { gte: from && new Date(from), lte: to && new Date(to) };
+  }
+  if (search) {
+    const contains = { contains: search, mode: 'insensitive' };
+    where.OR = [
+      { description: contains },
+      { merchant: contains },
+      { notes: contains },
+      { tags: { has: search.replace(/^#/, '').toLowerCase() } },
+    ];
+  }
+  const transactions = await prisma.transaction.findMany({ where, orderBy: SORTING[sort] });
   res.json(transactions);
 });
 

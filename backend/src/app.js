@@ -7,6 +7,9 @@ const authRouter = require('./routes/auth');
 const transactionsRouter = require('./routes/transactions');
 const budgetsRouter = require('./routes/budgets');
 const reportsRouter = require('./routes/reports');
+const goalsRouter = require('./routes/goals');
+const recurringRouter = require('./routes/recurring');
+const insightsRouter = require('./routes/insights');
 
 const app = express();
 
@@ -16,6 +19,9 @@ app.use('/auth', authRouter);
 app.use('/transactions', transactionsRouter);
 app.use('/budgets', budgetsRouter);
 app.use('/reports', reportsRouter);
+app.use('/goals', goalsRouter);
+app.use('/recurring', recurringRouter);
+app.use('/insights', insightsRouter);
 
 // One place for all errors. Express 5 also sends async errors here.
 app.use((error, req, res, next) => {

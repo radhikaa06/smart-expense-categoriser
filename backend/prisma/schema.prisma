@@ -18,6 +18,8 @@ model User {
   createdAt    DateTime      @default(now())
   transactions Transaction[]
   budgets      Budget[]
+  goals        SavingsGoal[]
+  recurring    RecurringPayment[]
 }
 
 enum TransactionType {
@@ -46,6 +48,10 @@ model Transaction {
   categorySource CategorySource?
   // Nobody was sure about the category, so the user should look at it.
   needsReview    Boolean         @default(false)
+  // Optional details the user can add.
+  merchant       String?
+  notes          String?
+  tags           String[]        @default([])
   // Identity of an imported row. Empty for transactions added by hand.
   fingerprint    String?
   createdAt      DateTime        @default(now())
@@ -64,4 +70,56 @@ model Budget {
   limitPaise Int
 
   @@unique([userId, month, category])
+}
+
+model SavingsGoal {
+  id            Int                @id @default(autoincrement())
+  userId        Int
+  user          User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name          String
+  targetPaise   Int
+  targetDate    DateTime?          @db.Date
+  createdAt     DateTime           @default(now())
+  contributions GoalContribution[]
+
+  @@index([userId])
+}
+
+// Money the user set aside for a goal. It is not a transaction: the money is
+// still the user's, so it does not count as spending.
+model GoalContribution {
+  id          Int         @id @default(autoincrement())
+  goalId      Int
+  goal        SavingsGoal @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  amountPaise Int
+  date        DateTime    @db.Date
+  createdAt   DateTime    @default(now())
+
+  @@index([goalId, date])
+}
+
+enum Frequency {
+  WEEKLY
+  MONTHLY
+  QUARTERLY
+  YEARLY
+}
+
+model RecurringPayment {
+  id          Int       @id @default(autoincrement())
+  userId      Int
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  category    String
+  amountPaise Int
+  frequency   Frequency
+  nextDate    DateTime  @db.Date
+  // Day of the month the user chose. A payment on the 31st moves to 28 Feb and
+  // then back to 31 Mar, which nextDate alone could not remember.
+  anchorDay   Int
+  // Cancelled payments stay in the list but are not counted any more.
+  active      Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+
+  @@index([userId, active, nextDate])
 }

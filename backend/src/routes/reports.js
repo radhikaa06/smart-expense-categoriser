@@ -1,7 +1,7 @@
 const express = require('express');
 const prisma = require('../prisma');
 const requireAuth = require('../middleware/auth');
-const { monthSchema } = require('../schemas');
+const { monthSchema, TOTAL_BUDGET } = require('../schemas');
 const { monthRange } = require('../month');
 const { CATEGORIES } = require('../services/keywordRules');
 
@@ -73,7 +73,7 @@ router.get('/summary', async (req, res) => {
       id,
       category,
       limitPaise,
-      spentPaise: spending.get(category)?.spentPaise ?? 0,
+      spentPaise: category === TOTAL_BUDGET ? spentPaise : spending.get(category)?.spentPaise ?? 0,
     })),
   });
 });
