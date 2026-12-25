@@ -454,8 +454,11 @@ form.card > button { justify-self: start; }
 
 /* 12. Login */
 .login { display: grid; grid-template-columns: 1.1fr 1fr; min-height: 100dvh; }
-.intro { display: flex; flex-direction: column; justify-content: center; gap: 20px; padding: 48px clamp(28px, 6vw, 90px); background: #064e3b; color: #ffffff; }
-.intro .brand { position: absolute; top: 34px; }
+.intro { display: flex; flex-direction: column; gap: 20px; padding: 34px clamp(28px, 6vw, 90px); background: #064e3b; color: #ffffff; }
+/* The free space goes above the heading and below the examples, so the text is
+   centred but can never move over the logo. */
+.intro h1 { margin-top: auto; }
+.intro .examples { margin-bottom: auto; }
 .intro .brand rect { fill: #ffffff; }
 .intro .brand path { stroke: #064e3b; }
 .intro h1 { font-size: clamp(2rem, 4vw, 3.1rem); letter-spacing: -0.04em; }
@@ -549,7 +552,6 @@ form.card > button { justify-self: start; }
 @media (max-width: 860px) {
   .login { grid-template-columns: 1fr; }
   .intro { padding: 26px 20px 30px; gap: 14px; }
-  .intro .brand { position: static; }
   .examples li:nth-child(n + 3) { display: none; }
   .login-form { align-content: start; padding: 26px 18px 50px; }
 }
