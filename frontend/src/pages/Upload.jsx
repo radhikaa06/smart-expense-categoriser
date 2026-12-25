@@ -73,10 +73,9 @@ export default function Upload() {
           <input type="file" accept=".csv,text/csv" onChange={choose} />
         </label>
         <p className="muted">
-          The first row must have these column names: <strong>Date</strong>,{' '}
-          <strong>Description</strong>, <strong>Reference No</strong> (optional),{' '}
-          <strong>Debit</strong>, <strong>Credit</strong>. You can upload the same file again;
-          repeated transactions are skipped.
+          The table needs a <strong>Date</strong>, <strong>Description</strong> (or Narration),{' '}
+          <strong>Debit</strong> and <strong>Credit</strong> column. Account details above the
+          table are ignored. You can upload the same file again; repeated transactions are skipped.
         </p>
         <FormError message={error} />
         <button type="submit" disabled={!file || uploading}>

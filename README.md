@@ -158,13 +158,14 @@ Open http://localhost:5173, create an account and upload
 
 <br>
 
-The first row must contain these column names. `Reference No` is optional.
+The table needs these columns. `Reference No` is optional, and account details above the table
+are ignored. Common bank names such as `Transaction Date`, `Narration` and `Debit (INR)` also work.
 
 | Date | Description | Reference No | Debit | Credit |
 |---|---|---|--:|--:|
 | 01/12/2026 | UPI/DR/SAMPLE FOOD DELIVERY/order payment | REF000000000001 | 349.00 | |
 
-Dates can be written as `15/01/2026` or `2026-01-15`, and the file can be up to 4 MB.
+Dates can be written as `15/01/2026`, `2026-01-15` or `15-Jan-26`, and the file can be up to 4 MB.
 Without reference numbers, two identical payments on the same day are treated as one.
 
 </details>
@@ -179,7 +180,7 @@ cd backend && npm test
 cd ml-service; .venv\Scripts\python -m pytest
 ```
 
-84 backend tests and 11 ML service tests run on every push. They cover imports,
+89 backend tests and 11 ML service tests run on every push. They cover imports,
 calculations, access control between users and the fallback to keyword rules. The frontend
 has no automated tests yet.
 

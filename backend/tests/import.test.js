@@ -4,7 +4,7 @@ const path = require('node:path');
 const request = require('supertest');
 const app = require('../src/app');
 const prisma = require('../src/prisma');
-const { rupeesToPaise, parseDate } = require('../src/services/statementParser');
+const { rupeesToPaise, parseDate, parseStatement } = require('../src/services/statementParser');
 
 const sampleFile = fs.readFileSync(
   path.join(__dirname, '../../sample-data/sample-statement.csv')
@@ -181,5 +181,63 @@ describe('POST /transactions/import', () => {
       .post('/transactions/import')
       .attach('file', sampleFile, 'statement.csv');
     expect(response.status).toBe(401);
+  });
+});
+
+describe('statements downloaded from a bank', () => {
+  // Same layout as a real bank file, with made-up details.
+  const bankFile = [
+    'ACCOUNT STATEMENT,,,,,,',
+    'Account Name,SAMPLE NAME,,,Account Number,,',
+    'Statement Date,31-Jul-26,,,Nominee,SAMPLE,',
+    ',,,,,,',
+    'Transaction Date,Value Date,Description/Narration,Cheque/Reference No.,Debit (INR),Credit (INR),Balance (INR)',
+    '1-Jul-26,30-Jun-26,MONTHLY INTEREST PAYOUT,REF1,,158,"63,380.19"',
+    '26-Jul-26,26-Jul-26,UPI/DR/SAMPLE SUPERMARKET/UPI,REF2,"2,331.88",,"61,048.31"',
+    ',,Total,,"2,331.88",158.00,',
+    ',,,,,,',
+    'This is an auto-generated statement and requires no signature.,,,,,,',
+  ].join('\n');
+
+  test('finds the table, the bank column names and the short dates', () => {
+    const result = parseStatement(bankFile);
+    expect(result.errors).toEqual([]);
+    expect(result.totalRows).toBe(2);
+    expect(result.rows).toMatchObject([
+      { date: '2026-07-01', amountPaise: 15800, type: 'CREDIT' },
+      { date: '2026-07-26', amountPaise: 233188, type: 'DEBIT' },
+    ]);
+  });
+
+  test('reads the same table when Excel saved it with tabs', () => {
+    const withTabs = [
+      'ACCOUNT STATEMENT\t\t\t\t\t\t',
+      'Transaction Date\tValue Date\tDescription/Narration\tCheque/Reference No.\tDebit (INR)\tCredit (INR)\tBalance (INR)',
+      '26-Jul-26\t26-Jul-26\tUPI/DR/SHOP, MAIN ROAD/UPI\tREF2\t"2,331.88"\t\t"61,048.31"',
+    ].join('\r\n');
+    const result = parseStatement(withTabs);
+    expect(result.errors).toEqual([]);
+    expect(result.rows).toMatchObject([
+      { description: 'UPI/DR/SHOP, MAIN ROAD/UPI', amountPaise: 233188 },
+    ]);
+  });
+
+  test('reads dates with month names and rejects impossible ones', () => {
+    expect(parseDate('26-Jun-26')).toBe('2026-06-26');
+    expect(parseDate('1 Jul 2026')).toBe('2026-07-01');
+    expect(parseDate('31-Feb-26')).toBeNull();
+    expect(parseDate('10-Xyz-26')).toBeNull();
+  });
+
+  test('still reports a transaction with a broken date', () => {
+    const result = parseStatement(bankFile.replace('26-Jul-26,26-Jul-26', 'abc,abc'));
+    expect(result.rows).toHaveLength(1);
+    expect(result.errors).toHaveLength(1);
+  });
+
+  test('still names the columns it cannot find', () => {
+    expect(() => parseStatement('Date,Narration,Amount\n1-Jul-26,tea,20')).toThrow(
+      'Missing column(s): debit, credit'
+    );
   });
 });
