@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { api } from '../api.js';
 import { useApp } from '../AppContext.js';
 import CategoryIcon from '../components/CategoryIcon.jsx';
+import CategorySelect from '../components/CategorySelect.jsx';
 import ConfirmButton from '../components/ConfirmButton.jsx';
 import Drawer from '../components/Drawer.jsx';
 import { EmptyState, ErrorState, FormError, Loading } from '../components/States.jsx';
@@ -23,7 +24,7 @@ const IDEAS = [
 const REMIND_DAYS = 7;
 
 function PaymentForm({ payment, onClose }) {
-  const { categories, showToast } = useApp();
+  const { showToast } = useApp();
   const [form, setForm] = useState({
     name: payment?.name ?? '',
     category: payment?.category ?? 'Bills & Recharge',
@@ -87,13 +88,7 @@ function PaymentForm({ payment, onClose }) {
         </div>
         <label>
           <span>Category</span>
-          <select name="category" value={form.category} onChange={change}>
-            {categories
-              .filter((name) => name !== 'Income')
-              .map((name) => (
-                <option key={name}>{name}</option>
-              ))}
-          </select>
+          <CategorySelect value={form.category} onChange={(category) => setForm({ ...form, category })} />
         </label>
         <FormError message={error} />
         <div className="actions">

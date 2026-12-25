@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { api } from '../api.js';
-import { useApp } from '../AppContext.js';
 import { inputToPaise, paiseToInput, today } from '../format.js';
+import CategorySelect from './CategorySelect.jsx';
 import Drawer from './Drawer.jsx';
 import Segmented from './Segmented.jsx';
 import { FormError } from './States.jsx';
@@ -9,7 +9,6 @@ import { useSave } from './useSave.js';
 
 // Used for both adding (no `transaction`) and editing.
 export default function TransactionForm({ transaction, date, onSaved, onClose }) {
-  const { categories } = useApp();
   const [form, setForm] = useState({
     date: transaction?.date.slice(0, 10) ?? date ?? today(),
     description: transaction?.description ?? '',
@@ -81,14 +80,14 @@ export default function TransactionForm({ transaction, date, onSaved, onClose })
           </label>
           <label>
             <span>Category</span>
-            <select name="category" value={form.category} onChange={change} required={!!transaction}>
+            <CategorySelect
+              value={form.category}
+              onChange={(category) => set({ category })}
+              income={income}
+              required={!!transaction}
+            >
               <option value="">{transaction ? 'Choose a category' : 'Pick for me'}</option>
-              {categories
-                .filter((category) => income || category !== 'Income')
-                .map((category) => (
-                  <option key={category}>{category}</option>
-                ))}
-            </select>
+            </CategorySelect>
           </label>
         </div>
         <label>

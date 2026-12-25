@@ -4,6 +4,7 @@ import { api } from '../api.js';
 import { useApp } from '../AppContext.js';
 import BudgetStatus, { budgetTone } from '../components/BudgetStatus.jsx';
 import CategoryIcon from '../components/CategoryIcon.jsx';
+import CategorySelect from '../components/CategorySelect.jsx';
 import ConfirmButton from '../components/ConfirmButton.jsx';
 import Drawer from '../components/Drawer.jsx';
 import MonthPicker from '../components/MonthPicker.jsx';
@@ -43,13 +44,9 @@ function BudgetForm({ budget, options, onClose }) {
         {!budget && (
           <label>
             <span>Budget for</span>
-            <select value={category} onChange={(event) => setCategory(event.target.value)}>
-              {options.map((name) => (
-                <option key={name} value={name}>
-                  {nameOf(name)}
-                </option>
-              ))}
-            </select>
+            <CategorySelect value={category} onChange={setCategory} names={options.filter((name) => name !== TOTAL)}>
+              {options.includes(TOTAL) && <option value={TOTAL}>{nameOf(TOTAL)}</option>}
+            </CategorySelect>
           </label>
         )}
         <label className="amount-field">

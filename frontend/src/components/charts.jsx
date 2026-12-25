@@ -112,6 +112,8 @@ export function MoneyChart({ data, lines, label, title = label, summary }) {
 // Each category keeps its colour in every period. The slices follow this order
 // too, so that colours next to each other are easy to tell apart. More than
 // eight colours are hard to read, so the rest become one grey slice.
+// An own category shares a colour with one of these, from the end of the list,
+// and the larger of the two is shown.
 const PIE_CATEGORIES = [
   'Food', 'Transfers', 'Groceries', 'Bills & Recharge',
   'Shopping', 'Transport', 'Entertainment', 'Health',
@@ -135,19 +137,22 @@ function PieTooltip({ active, payload }) {
 }
 
 // Shows how all spending is divided between the categories.
-export function CategoryPie({ items }) {
+export function CategoryPie({ items, own }) {
   if (items.length === 0) return <p className="muted">No money went out in this period.</p>;
   const total = items.reduce((sum, item) => sum + item.spentPaise, 0);
-  const slices = PIE_CATEGORIES.map((name, index) => ({
-    ...items.find(({ category }) => category === name),
-    fill: `var(--slice-${index + 1})`,
-  })).filter(({ spentPaise }) => spentPaise > 0);
+  const places = PIE_CATEGORIES.length;
+  const slices = PIE_CATEGORIES.map((name, index) => {
+    const sharing = [name, ...own.filter((_, place) => places - 1 - (place % places) === index)];
+    // The items come largest first.
+    const largest = items.find(({ category }) => sharing.includes(category));
+    return { ...largest, fill: `var(--slice-${index + 1})` };
+  }).filter(({ spentPaise }) => spentPaise > 0);
 
-  const rest = items.filter(({ category }) => !PIE_CATEGORIES.includes(category));
+  const rest = items.filter((item) => !slices.some(({ category }) => category === item.category));
   if (rest.length > 0) {
     const spentPaise = rest.reduce((sum, item) => sum + item.spentPaise, 0);
     slices.push({
-      category: rest.map(({ category }) => category).join(' and '),
+      category: rest.length > 2 ? 'Everything else' : rest.map(({ category }) => category).join(' and '),
       spentPaise,
       percent: Math.round((spentPaise / total) * 100),
       fill: 'var(--quiet-bar)',

@@ -24,16 +24,17 @@ const ICONS = {
   Transfers: ArrowLeftRight,
   Cash: Banknote,
   Income: ArrowDownToLine,
+  Other: Tag,
   Total: Wallet,
 };
 
-// The name of the category is always written next to it, so screen readers
-// skip the icon.
+// A category the user made shows its first letter. The name is always written
+// next to it, so screen readers skip the icon.
 export default function CategoryIcon({ category }) {
-  const Icon = ICONS[category] ?? Tag;
+  const Icon = ICONS[category];
   return (
     <span className="tile" aria-hidden="true">
-      <Icon />
+      {Icon ? <Icon /> : <b>{[...category][0].toUpperCase()}</b>}
     </span>
   );
 }

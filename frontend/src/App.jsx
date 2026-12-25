@@ -12,6 +12,7 @@ import {
   ReceiptText,
   Repeat,
   Sun,
+  Tags,
   Target,
 } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
@@ -19,6 +20,7 @@ import { Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'reac
 import { api, clearToken, getToken } from './api.js';
 import { AppContext } from './AppContext.js';
 import Brand from './components/Brand.jsx';
+import CategoryForm from './components/CategoryForm.jsx';
 import Drawer from './components/Drawer.jsx';
 import { ErrorState, Loading } from './components/States.jsx';
 import TransactionForm from './components/TransactionForm.jsx';
@@ -33,6 +35,7 @@ const Transactions = lazy(() => import('./pages/Transactions.jsx'));
 const Analytics = lazy(() => import('./pages/Analytics.jsx'));
 const Calendar = lazy(() => import('./pages/Calendar.jsx'));
 const Budgets = lazy(() => import('./pages/Budgets.jsx'));
+const Categories = lazy(() => import('./pages/Categories.jsx'));
 const Goals = lazy(() => import('./pages/Goals.jsx'));
 const Recurring = lazy(() => import('./pages/Recurring.jsx'));
 const Upload = lazy(() => import('./pages/Upload.jsx'));
@@ -42,6 +45,7 @@ const PAGES = [
   ['/', 'Dashboard', LayoutDashboard, Dashboard],
   ['/transactions', 'Transactions', ReceiptText, Transactions],
   ['/budgets', 'Budgets', Target, Budgets],
+  ['/categories', 'Categories', Tags, Categories],
   ['/analytics', 'Analytics', ChartColumn, Analytics],
   ['/calendar', 'Calendar', CalendarDays, Calendar],
   ['/goals', 'Savings goals', PiggyBank, Goals],
@@ -71,12 +75,15 @@ function ThemeButton() {
 // Everything behind the login. It holds what all pages share: the category
 // list, the months that have data, the chosen month and the transaction form.
 function Home({ onLogout }) {
-  const [categories, setCategories] = useState(null);
+  // { builtIn, own }: the user's own categories come first in every list.
+  const [lists, setLists] = useState(null);
   const [found, setFound] = useState([]);
   const [month, setMonth] = useState(null);
   const [error, setError] = useState(null);
   // null: closed, { transaction?, date? }: open
   const [form, setForm] = useState(null);
+  // null: closed, { category?, onSaved? }: open
+  const [categoryForm, setCategoryForm] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [toast, setToast] = useState(null);
   const { pathname } = useLocation();
@@ -84,8 +91,8 @@ function Home({ onLogout }) {
   const start = useCallback(async () => {
     setError(null);
     try {
-      const [names, list] = await Promise.all([api.get('/reports/categories'), api.get('/reports/months')]);
-      setCategories(names);
+      const [names, list] = await Promise.all([api.get('/categories'), api.get('/reports/months')]);
+      setLists(names);
       setFound(list);
       // Open the newest month with data that is not in the future.
       const now = today().slice(0, 7);
@@ -100,8 +107,11 @@ function Home({ onLogout }) {
   }, [start]);
 
   useEffect(() => {
-    // The month list is only a helper, so a failed refresh is not shown.
-    const refresh = () => api.get('/reports/months').then(setFound).catch(() => {});
+    // These lists are only helpers, so a failed refresh is not shown.
+    const refresh = () => {
+      api.get('/reports/months').then(setFound).catch(() => {});
+      api.get('/categories').then(setLists).catch(() => {});
+    };
     window.addEventListener('data-changed', refresh);
     return () => window.removeEventListener('data-changed', refresh);
   }, []);
@@ -119,15 +129,18 @@ function Home({ onLogout }) {
   const shared = useMemo(() => {
     // Always offer the current month and the chosen month, even without data.
     const months = [...new Set([...found, today().slice(0, 7), month])].filter(Boolean).sort().reverse();
+    const namesOf = (list) => lists?.[list].map(({ name }) => name) ?? [];
     return {
-      categories,
+      categories: [...namesOf('own'), ...namesOf('builtIn')],
+      ownCategories: namesOf('own'),
       month,
       months,
       setMonth,
       openTransaction: (options = {}) => setForm(options),
+      openCategory: (options = {}) => setCategoryForm(options),
       showToast: (text) => setToast({ text }),
     };
-  }, [categories, found, month]);
+  }, [lists, found, month]);
 
   function saved(transaction) {
     setForm(null);
@@ -192,6 +205,8 @@ function Home({ onLogout }) {
       {form && (
         <TransactionForm {...form} onSaved={saved} onClose={() => setForm(null)} />
       )}
+      {/* After the transaction form, so that it opens on top of it. */}
+      {categoryForm && <CategoryForm {...categoryForm} onClose={() => setCategoryForm(null)} />}
       {menuOpen && (
         <Drawer title="More" onClose={() => setMenuOpen(false)}>
           <nav className="more-menu" aria-label="More pages">

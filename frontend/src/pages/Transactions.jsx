@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { api } from '../api.js';
 import { useApp } from '../AppContext.js';
 import CategoryIcon from '../components/CategoryIcon.jsx';
+import CategorySelect from '../components/CategorySelect.jsx';
 import ConfirmButton from '../components/ConfirmButton.jsx';
 import MonthPicker from '../components/MonthPicker.jsx';
 import Segmented from '../components/Segmented.jsx';
@@ -16,7 +17,7 @@ const PAGE_SIZE = 50;
 const NO_FILTERS = { search: '', type: '', category: '', from: '', to: '', sort: 'newest' };
 
 function Row({ item, onError }) {
-  const { categories, openTransaction, showToast } = useApp();
+  const { openTransaction, showToast } = useApp();
   const { error, saving, save } = useSave();
   const income = item.type === 'CREDIT';
   const category = item.category ?? 'Other';
@@ -61,18 +62,13 @@ function Row({ item, onError }) {
         )}
       </div>
       <div className="transaction-category">
-        <select
+        <CategorySelect
           aria-label={`Category for ${item.description}`}
           value={category}
-          onChange={(event) => saveCategory(event.target.value)}
+          onChange={saveCategory}
+          income={income}
           disabled={saving}
-        >
-          {categories
-            .filter((name) => income || name !== 'Income' || name === category)
-            .map((name) => (
-              <option key={name}>{name}</option>
-            ))}
-        </select>
+        />
         {item.needsReview && (
           <span className="review-note">
             <span className="pill near">Not sure</span>

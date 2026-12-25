@@ -1,5 +1,6 @@
 import { ChartColumn } from 'lucide-react';
 import { useState } from 'react';
+import { useApp } from '../AppContext.js';
 import { CategoryBars, CategoryPie, EXPENSE, INCOME, MoneyChart, SAVINGS } from '../components/charts.jsx';
 import Segmented from '../components/Segmented.jsx';
 import { EmptyState, ErrorState, Loading } from '../components/States.jsx';
@@ -56,6 +57,7 @@ function explain(data) {
 }
 
 function Report({ data, refreshing }) {
+  const { ownCategories } = useApp();
   const [unit, setUnit] = useState('daily');
   const { label, title, name } = UNITS[unit];
   const weekdays = data.weekdays.filter((day) => day.averagePaise > 0);
@@ -136,7 +138,7 @@ function Report({ data, refreshing }) {
             <div className="card-head">
               <h2>Where your money went</h2>
             </div>
-            <CategoryPie items={data.categories} />
+            <CategoryPie items={data.categories} own={ownCategories} />
           </section>
           <section className="card">
             <div className="card-head">

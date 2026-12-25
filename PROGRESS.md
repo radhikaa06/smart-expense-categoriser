@@ -132,19 +132,29 @@ waiting for the label check.
 - Known mistakes: Amazon Pay India becomes Entertainment, and Blinkit with the
   note "Grocery delivery" becomes Food.
 
-## Analytics pie chart and phone heading: built 2026-12-25
+## Analytics pie chart and phone heading: live since 2026-12-25
 - Branch: analytics-pie. Frontend only.
 - Card titles next to buttons no longer shrink to one letter per line on phones.
 - The pie chart shows the share of each category. A category keeps its colour in
   every period. Cash and Other share one grey slice.
 
-## Synthetic training rows and lavender theme: built 2026-12-25
+## Synthetic training rows and lavender theme: live since 2026-12-25
 - Branch: lavender-and-training. 139 Jest tests and 15 pytest tests passing.
 - The model learned from 184 cleaned rows out of three synthetic files. Whole
   app on the test notes: 75.0% to 76.9%. Details in docs/machine-learning.md.
 - Scores are still provisional, because the 540 labels are not checked.
 - The theme is light lavender. Income stays green in charts and amounts, so it
   is easy to tell from expenses.
+
+## Own categories: built 2026-12-25
+- Branch: own-categories. 148 Jest tests passing.
+- New table `Category`. No existing table or row changes. The migration must run
+  on the live database before the code is merged.
+- Each user can add, rename and delete categories, on the Categories page or
+  from any category list. Deleting one moves its payments.
+- Order: choice for a name, words of own categories, model, keyword rules.
+- Limits: the model never predicts an own category. The built-in ones cannot be
+  renamed or hidden.
 
 Notes:
 - Prisma is pinned to 6.19.3 (simpler setup for a CommonJS project).

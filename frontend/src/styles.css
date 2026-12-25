@@ -194,7 +194,7 @@ label > .hidden { margin: 0; }
 .bottom-bar { display: none; }
 
 #content { margin-left: 236px; padding: 30px 34px 60px; }
-#content > * { max-width: 1240px; margin-inline: auto; }
+#content > :not(dialog) { max-width: 1240px; margin-inline: auto; }
 
 .page-head {
   display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
@@ -309,6 +309,8 @@ label > .hidden { margin: 0; }
 .rows > li { display: flex; align-items: center; gap: 13px; padding: 11px 0; border-bottom: 1px solid var(--line); }
 .rows > li:first-child { padding-top: 0; }
 .rows > li:last-child { border: 0; padding-bottom: 0; }
+.built-in { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; margin-bottom: 16px; }
+.built-in li { display: flex; align-items: center; gap: 13px; min-width: 0; }
 .row-text { flex: 1; min-width: 0; display: grid; }
 .row-text strong { font-weight: 550; overflow-wrap: anywhere; }
 .row-text .muted, .row-end .muted { font-size: 0.84rem; }
@@ -429,7 +431,7 @@ tbody tr:last-child td { border: 0; }
   border: 0; background: var(--surface); color: var(--text); box-shadow: var(--shadow-up);
 }
 .drawer[open] { animation: slide-in 0.22s ease-out; }
-.drawer::backdrop { background: rgb(8 16 13 / 48%); }
+.drawer::backdrop { background: rgb(20 14 36 / 48%); }
 .drawer-body { display: flex; flex-direction: column; gap: 20px; min-height: 100%; padding: 22px 24px 30px; }
 .drawer header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .drawer header h2 { font-size: 1.2rem; overflow-wrap: anywhere; }
@@ -520,6 +522,11 @@ form.card > button { justify-self: start; }
   .span-4, .span-6, .span-8 { grid-column: 1 / -1; }
 }
 
+/* A small laptop: the whole menu fits without scrolling */
+@media (max-height: 680px) {
+  .sidebar nav a, .nav-button { min-height: 37px; }
+}
+
 /* 14. Phone: the menu moves to the bottom */
 @media (max-width: 767px) {
   :root { --gap: 14px; }
@@ -557,6 +564,8 @@ form.card > button { justify-self: start; }
   .transaction, .transaction:has(.confirm) { padding: 14px; gap: 8px 12px; }
   .transaction .row-actions { grid-column: 3; }
   .transaction:has(.confirm) .row-actions { grid-column: 2 / -1; }
+  .built-in { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .built-in li { gap: 9px; font-size: 0.88rem; }
   .rows > li:has(> .small) { flex-wrap: wrap; }
   .rows > li > .small { flex: 1 1 100%; margin-left: 51px; }
   .payment { flex-wrap: wrap; }

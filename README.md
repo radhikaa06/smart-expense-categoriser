@@ -25,7 +25,8 @@ number, and uploading the same file twice adds nothing.
 **Categorise.** A text classifier and a set of keyword rules choose one of 11 categories.
 Uncertain rows go to a review list, where one click confirms or corrects them. The choice is
 remembered for that shop or person, also in later uploads. Payments to people are saved as
-transfers.
+transfers. Each user can also make their own categories, such as Gym or Rent, and give them
+words to look for.
 
 **Plan.** Set a limit for the month and for single categories, with messages at 50%, 80%
 and 100%. Add savings goals and recurring payments, and the app estimates how much is safe
@@ -40,8 +41,8 @@ how it compares with earlier months.
     <td width="50%"><img src="docs/images/budgets.png" alt="Budget cards; Groceries is over its limit"></td>
   </tr>
   <tr>
-    <td>Transactions, with one row waiting for review</td>
-    <td>Budgets, with Shopping over its limit</td>
+    <td>Transactions, with two rows waiting for review</td>
+    <td>Budgets, with Groceries over its limit</td>
   </tr>
   <tr>
     <td><img src="docs/images/analytics.png" alt="Analytics page with daily spending over 90 days"></td>
@@ -188,7 +189,7 @@ cd backend && npm test
 cd ml-service; .venv\Scripts\python -m pytest
 ```
 
-139 backend tests and 15 ML service tests run on every push. They cover imports,
+148 backend tests and 15 ML service tests run on every push. They cover imports,
 calculations, access control between users and the fallback to keyword rules. The frontend
 has no automated tests yet.
 
