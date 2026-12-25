@@ -13,6 +13,8 @@ same paths start with `/api`.
 | GET, PUT, DELETE | `/transactions/:id` | View, change or delete one. A new category is copied to other payments with the same name; `alsoChanged` says how many | Yes |
 | POST | `/transactions/import` | Upload a PDF, Excel or CSV statement | Yes |
 | POST | `/transactions/convert` | Get a statement back as CSV, nothing is saved | Yes |
+| GET, POST | `/categories` | List the built-in and own categories, or add one | Yes |
+| PUT, DELETE | `/categories/:id` | Rename an own category or change its words, or delete it | Yes |
 | PUT | `/budgets` | Set a monthly limit for a category, or `Total` for the whole month | Yes |
 | DELETE | `/budgets/:id` | Remove a limit | Yes |
 | GET, POST | `/goals` | List or add savings goals | Yes |
@@ -29,7 +31,6 @@ same paths start with `/api`.
 | GET | `/insights/calendar?month=2026-12` | One entry per day | Yes |
 | GET | `/reports/summary?month=2026-12` | Short totals of one month | Yes |
 | GET | `/reports/months` | Months that have data | Yes |
-| GET | `/reports/categories` | The category list | No |
 
 Send the token as `Authorization: Bearer <token>`. Money is always whole paise:
 `34900` means ₹349.00.
@@ -39,6 +40,18 @@ Send the token as `Authorization: Bearer <token>`. Money is always whole paise:
 All are optional and can be combined: `month`, `from`, `to`, `category`,
 `type` (`DEBIT` or `CREDIT`), `search` (description, merchant, notes or a tag)
 and `sort` (`newest`, `oldest`, `highest`, `lowest`).
+
+## Own categories
+
+```json
+{ "name": "Gym", "words": ["gym", "cult fit"] }
+```
+
+After saving, payments with one of the words move to the category. The answer
+says how many were `moved`, and how many were `kept` because the user had sorted
+them before. A new name is also written to payments, budgets and recurring
+payments. `DELETE /categories/:id?moveTo=Food` moves the payments to another
+category (`Other` if left out) and removes the budgets of the deleted one.
 
 ## Marking a recurring payment as paid
 

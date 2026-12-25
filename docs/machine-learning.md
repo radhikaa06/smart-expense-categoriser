@@ -98,6 +98,12 @@ seen Cash and does not know if money came in or went out), then the model if it
 is sure, then any other keyword, and otherwise the user is asked. If the ML
 service is down, only the rules are used.
 
+What the user taught the app comes before all of this: first their choice for the
+same shop or person, then the words of their own categories. The model cannot
+predict an own category, because it never saw an example of it. Payments in own
+categories are left out of `corrections:export` for the same reason, and because
+the names are private.
+
 Commands from `backend/` (the ML service must be running for the first one):
 `npm run app:evaluate -- ../data/test.csv` and `npm run corrections:export`.
 See [ml-service/README.md](../ml-service/README.md) for training and retraining.

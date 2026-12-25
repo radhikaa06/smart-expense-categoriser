@@ -6,6 +6,7 @@ const { transactionSchema, transactionQuerySchema, idSchema } = require('../sche
 const { findOwnTransaction } = require('../services/transactionAccess');
 const { importStatement } = require('../services/statementImport');
 const { readStatementFile, toCsv } = require('../services/statementFile');
+const { checkCategory } = require('../services/categoryList');
 const { categoriseForUser, applyChoice } = require('../services/userCategories');
 const { HttpError } = require('../errors');
 const { monthRange } = require('../month');
@@ -75,6 +76,7 @@ function toData(input) {
 
 router.post('/', async (req, res) => {
   const input = transactionSchema.parse(req.body);
+  if (input.category) await checkCategory(req.userId, input.category);
   // If the user did not choose a category, the model or the rules pick one.
   const picked = input.category ? chosenByUser : (await categoriseForUser(req.userId, [input]))[0];
   const transaction = await prisma.transaction.create({
@@ -110,6 +112,7 @@ router.get('/:id', (req, res) => {
 
 router.put('/:id', async (req, res) => {
   const input = transactionSchema.parse(req.body);
+  if (input.category) await checkCategory(req.userId, input.category);
   const picked = input.category ? chosenByUser : (await categoriseForUser(req.userId, [input]))[0];
   const transaction = await prisma.transaction.update({
     where: { id: req.transaction.id },

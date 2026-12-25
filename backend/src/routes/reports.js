@@ -3,14 +3,8 @@ const prisma = require('../prisma');
 const requireAuth = require('../middleware/auth');
 const { monthSchema, TOTAL_BUDGET } = require('../schemas');
 const { monthRange } = require('../month');
-const { CATEGORIES } = require('../services/keywordRules');
 
 const router = express.Router();
-
-// The category list lives only in the backend. The frontend asks for it.
-router.get('/categories', (req, res) => {
-  res.json(CATEGORIES);
-});
 
 router.use(requireAuth);
 

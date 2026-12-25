@@ -1,5 +1,5 @@
 const { z } = require('zod');
-const { CATEGORIES } = require('./services/keywordRules');
+const { plainWords } = require('./plainWords');
 
 // Saved in the category column of a budget that covers every category.
 const TOTAL_BUDGET = 'Total';
@@ -38,13 +38,21 @@ const optionalText = (max) =>
     .transform((text) => text || null)
     .optional();
 
+// Each user has their own list, so the routes check that the name is in it.
+const categoryName = z
+  .string()
+  .trim()
+  .min(1)
+  .max(40)
+  .transform((text) => text.replace(/\s+/g, ' '));
+
 const transactionSchema = z.object({
   date: z.iso.date(),
   description: z.string().trim().min(1).max(255),
   // Money is integer paise. The upper limit is what a database Int can hold.
   amountPaise: z.number().int().positive().max(2147483647),
   type: z.enum(['DEBIT', 'CREDIT']),
-  category: z.enum(CATEGORIES).nullable().default(null),
+  category: categoryName.nullable().default(null),
   // Left out means "do not change", so a quick category change keeps the notes.
   merchant: optionalText(100),
   notes: optionalText(500),
@@ -60,7 +68,7 @@ const transactionQuerySchema = z.object({
   month: monthSchema.optional(),
   from: z.iso.date().optional(),
   to: z.iso.date().optional(),
-  category: z.enum(CATEGORIES).optional(),
+  category: categoryName.optional(),
   type: z.enum(['DEBIT', 'CREDIT']).optional(),
   search: z.string().trim().max(100).optional(),
   sort: z.enum(['newest', 'oldest', 'highest', 'lowest']).default('newest'),
@@ -68,13 +76,26 @@ const transactionQuerySchema = z.object({
 
 const idSchema = z.coerce.number().int().positive().max(2147483647);
 
-const spendingCategory = z.enum(CATEGORIES.filter((category) => category !== 'Income'));
+const spendingCategory = categoryName.refine((name) => name !== 'Income', 'Income is not spending');
+
+const categorySchema = z.object({
+  name: categoryName,
+  // "Gym" with the words "cult fit" and "gym". One letter would match too much.
+  words: z
+    .array(z.string().max(40).transform(plainWords).pipe(z.string().min(2, 'A word needs at least 2 letters')))
+    .max(20)
+    .transform((words) => [...new Set(words)])
+    .default([]),
+});
+
+// Where the payments of a deleted category go.
+const moveSchema = z.object({ moveTo: spendingCategory.default('Other') });
 
 const budgetSchema = z.object({
   month: monthSchema,
   // A budget limits spending, so Income is not allowed here.
   // TOTAL_BUDGET is the limit for the whole month.
-  category: z.union([spendingCategory, z.literal(TOTAL_BUDGET)]),
+  category: spendingCategory,
   limitPaise: paise,
 });
 
@@ -112,6 +133,8 @@ module.exports = {
   transactionSchema,
   idSchema,
   monthSchema,
+  categorySchema,
+  moveSchema,
   budgetSchema,
   goalSchema,
   contributionSchema,

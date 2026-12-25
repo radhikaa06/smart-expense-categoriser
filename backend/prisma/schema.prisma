@@ -20,6 +20,7 @@ model User {
   budgets      Budget[]
   goals        SavingsGoal[]
   recurring    RecurringPayment[]
+  categories   Category[]
 }
 
 enum TransactionType {
@@ -58,6 +59,19 @@ model Transaction {
 
   @@unique([userId, fingerprint])
   @@index([userId, date])
+}
+
+// A category the user made. The built-in ones are in keywordRules.js. Other
+// tables save the name of a category, so a new name is written there too.
+model Category {
+  id     Int      @id @default(autoincrement())
+  userId Int
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name   String
+  // Payments with one of these words belong here, for example "gym".
+  words  String[] @default([])
+
+  @@unique([userId, name])
 }
 
 model Budget {

@@ -13,7 +13,7 @@ require('dotenv').config({ quiet: true });
 const { readCsv, writeCsv } = require('./lib/csv');
 const { maskDescription } = require('./lib/mask');
 const { hideRareWords } = require('./lib/hideRareWords');
-const { KEYWORDS } = require('../src/services/keywordRules');
+const { CATEGORIES, KEYWORDS } = require('../src/services/keywordRules');
 const prisma = require('../src/prisma');
 
 const MIN_USERS = 2;
@@ -25,7 +25,9 @@ async function main() {
   }
 
   const rows = await prisma.transaction.findMany({
-    where: { categorySource: 'USER' },
+    // The model only knows the built-in categories, and the name of an own
+    // category is private.
+    where: { categorySource: 'USER', category: { in: CATEGORIES } },
     select: { userId: true, description: true, type: true, category: true },
     orderBy: { id: 'asc' },
   });

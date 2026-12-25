@@ -4,6 +4,7 @@ const requireAuth = require('../middleware/auth');
 const { recurringSchema, paySchema, idSchema } = require('../schemas');
 const { HttpError } = require('../errors');
 const { nextOccurrence, toDate, toText } = require('../dates');
+const { checkCategory } = require('../services/categoryList');
 const { loadRecurring } = require('../services/userData');
 
 const router = express.Router();
@@ -32,6 +33,7 @@ router.get('/', async (req, res) => {
 
 router.post('/', async (req, res) => {
   const input = recurringSchema.parse(req.body);
+  await checkCategory(req.userId, input.category);
   const payment = await prisma.recurringPayment.create({
     data: { ...toData(input), userId: req.userId },
   });
@@ -40,6 +42,7 @@ router.post('/', async (req, res) => {
 
 router.put('/:id', async (req, res) => {
   const input = recurringSchema.parse(req.body);
+  await checkCategory(req.userId, input.category);
   const data = toData(input);
   // Same date as before: keep the remembered day (28 Feb may stand for the 31st).
   if (toText(req.payment.nextDate) === input.nextDate) delete data.anchorDay;
