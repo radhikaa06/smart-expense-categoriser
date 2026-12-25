@@ -88,7 +88,7 @@ waiting for the label check.
 - Limits: "Total balance" is income minus expenses in the app, not the real bank
   balance. Reminders are shown inside the app only.
 
-## Original bank statements: built 2026-12-25, not live yet
+## Original bank statements: live since 2026-12-25
 - Branch: bank-statement-format. 99 Jest tests passing.
 - Upload accepts the original PDF, .xlsx or CSV. It finds the table under the
   account details, knows common bank column names and asks for a PDF password.
@@ -98,6 +98,18 @@ waiting for the label check.
   made-up PDFs. Not yet tested with an original PDF from a bank.
 - Limits: no scanned PDFs, no old .xls files, no statements with one amount
   column. Most payments to people are marked for review by the model.
+
+## PhonePe and BHIM statements: built 2026-12-25
+- Branch: upi-app-statements. 111 Jest tests passing.
+- One amount column with a debit/credit type is supported. Failed BHIM payments
+  are left out. The UPI number stops one payment from being counted twice.
+- Checked with one real PhonePe PDF (35 payments) and one real BHIM PDF (171)
+  against a separate Python reader: all dates, amounts, directions and UPI
+  numbers are the same.
+- Only the name and note go to the rules and the model. "Paid to" made the model
+  answer Transport. Accuracy on the test set did not change (75.0%).
+- Limits: names of people and unknown shops go to the review list. Google Pay
+  and Paytm files are not tested.
 
 Notes:
 - Prisma is pinned to 6.19.3 (simpler setup for a CommonJS project).

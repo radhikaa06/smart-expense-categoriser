@@ -1,21 +1,26 @@
 // What a statement table looks like: column names, dates and amounts.
 
-const REQUIRED_COLUMNS = ['date', 'description', 'debit', 'credit'];
-
 // Banks use different names for the same column. The first name found wins, so
 // "Transaction Date" is preferred over "Value Date".
 const COLUMN_NAMES = {
-  date: ['date', 'transaction date', 'txn date', 'tran date', 'value date'],
+  date: ['date', 'date time', 'transaction date', 'txn date', 'tran date', 'value date'],
   description: [
     'description', 'description narration', 'narration', 'particulars',
     'transaction details', 'transaction remarks', 'remarks', 'details',
   ],
   reference: [
     'reference no', 'cheque reference no', 'reference number', 'ref no',
-    'chq ref no', 'ref no cheque no', 'cheque no',
+    'chq ref no', 'ref no cheque no', 'cheque no', 'payment id reference number',
+    'utr', 'utr no', 'upi ref no',
   ],
   debit: ['debit', 'debit amount', 'withdrawal', 'withdrawals', 'withdrawal amount', 'withdrawal amt'],
   credit: ['credit', 'credit amount', 'deposit', 'deposits', 'deposit amount', 'deposit amt'],
+  // UPI apps use one amount column and write the direction beside it.
+  amount: ['amount', 'amount in rs', 'amount in inr', 'transaction amount'],
+  type: ['type', 'dr cr', 'cr dr', 'debit credit', 'transaction type'],
+  sender: ['sender', 'payer', 'from'],
+  receiver: ['receiver', 'payee', 'to'],
+  status: ['status', 'transaction status', 'payment status'],
   balance: ['balance', 'closing balance', 'running balance', 'available balance', 'balance amount'],
 };
 
@@ -32,9 +37,10 @@ function rupeesToPaise(text) {
   return Number.isSafeInteger(paise) ? paise : null;
 }
 
-// Accepts 15/01/2026, 15-01-26, 2026-01-15, 15-Jan-26 and 15 Jan 2026.
-// Returns "2026-01-15" or null.
-function parseDate(text) {
+// Accepts 15/01/2026, 15-01-26, 2026-01-15, 15-Jan-26, 15 Jan 2026 and
+// Jan 15, 2026. A time after the date is ignored. Returns "2026-01-15" or null.
+function parseDate(value) {
+  const text = value.replace(/[,\s]+\d{1,2}:\d{2}.*$/, '');
   let year, month, day;
   let match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
   if (match) {
@@ -45,11 +51,14 @@ function parseDate(text) {
       [, day, month, year] = match.map(Number);
       if (match[3].length === 2) year += 2000;
     } else {
-      match = /^(\d{1,2})[/ -]([a-z]{3})[/ -](\d{4}|\d{2})$/i.exec(text);
-      if (!match) return null;
-      day = Number(match[1]);
-      month = MONTHS.indexOf(match[2].toLowerCase()) + 1; // 0 when unknown, rejected below
-      year = Number(match[3].length === 2 ? `20${match[3]}` : match[3]);
+      const dayFirst = /^(\d{1,2})[/ -]([a-z]{3}),?[/ -](\d{4}|\d{2})$/i.exec(text);
+      const monthFirst = /^([a-z]{3}) (\d{1,2}),? (\d{4})$/i.exec(text);
+      if (!dayFirst && !monthFirst) return null;
+      const [, first, second, yearText] = dayFirst ?? monthFirst;
+      const [dayText, monthText] = dayFirst ? [first, second] : [second, first];
+      day = Number(dayText);
+      month = MONTHS.indexOf(monthText.toLowerCase()) + 1; // 0 when unknown, rejected below
+      year = Number(yearText.length === 2 ? `20${yearText}` : yearText);
     }
   }
 
@@ -79,4 +88,20 @@ function findColumns(record) {
   return columns;
 }
 
-module.exports = { REQUIRED_COLUMNS, findColumns, parseDate, rupeesToPaise };
+// Names the columns that are still needed before the table can be read. A table
+// has debit and credit columns, or one amount column.
+function missingColumns(columns) {
+  const has = (name) => columns[name] !== undefined;
+  const missing = [];
+  if (!has('date')) missing.push('date');
+  if (!has('description') && !(has('sender') && has('receiver'))) missing.push('description');
+  if (!has('amount')) missing.push(...['debit', 'credit'].filter((name) => !has(name)));
+  return missing;
+}
+
+// "₹1,234.50", "Rs. 1,234.50" and "1,234.50 Cr" -> "1,234.50"
+function cleanAmount(text) {
+  return text.replace(/^(₹|rs\.?|inr)\s*/i, '').replace(/\s*\(?(cr|dr)\.?\)?$/i, '');
+}
+
+module.exports = { COLUMN_NAMES, missingColumns, findColumns, parseDate, rupeesToPaise, cleanAmount };

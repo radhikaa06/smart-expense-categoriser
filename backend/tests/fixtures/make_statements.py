@@ -56,6 +56,46 @@ wrong = [list(row) for row in grid]
 wrong[5][4], wrong[5][5] = wrong[5][5], wrong[5][4]
 build("wrong-balance.pdf", head, wrong, [52, 48, 105, 70, 60, 60, 70], look)
 
+# One amount column, like the PhonePe and BHIM apps.
+from reportlab.lib.pagesizes import landscape
+from reportlab.pdfgen import canvas
+
+people = ["SAMPLE TEA STALL", "SAMPLE KIRANA STORE", "SAMPLE FRIEND"]
+c = canvas.Canvas("phonepe.pdf", pagesize=A4)
+c.setFont("Helvetica", 14); c.drawString(100, 807, "Transaction Statement for 0000000000")
+for i in range(10):
+    top = 720 - (i % 7) * 90 if i < 7 else 774 - (i - 7) * 90
+    if i in (0, 7):
+        if i == 7:
+            c.setFont("Helvetica", 10); c.drawString(266, 77, "Page 1 of 2"); c.showPage()
+        c.setFont("Helvetica", 12)
+        for x, name in [(40, "Date"), (124, "Transaction Details"), (422, "Type"), (506, "Amount")]:
+            c.drawString(x, top + 30, name)
+    c.setFont("Helvetica", 10)
+    credit = i == 4
+    for x, dy, text in [(40, 0, f"Dec {24 - i:02}, 2026"), (40, 17, "10:15 am"), (424, 0, "CREDIT" if credit else "DEBIT"),
+                        (509, 0, f"Rs.{1000 + i * 25:,}"), (125, 0, ("Received from " if credit else "Paid to ") + people[i % 3]),
+                        (125, 17, f"Transaction ID T26122410150000000000{i:02}"), (125, 32, f"UTR No. 6353000000{i:02}"),
+                        (125, 51, "Credited to" if credit else "Paid by"), (185, 52, "XXXXXX0000")]:
+        c.drawString(x, top - dy, text)
+c.save()
+
+c = canvas.Canvas("bhim.pdf", pagesize=landscape(A4))
+c.setFont("Helvetica", 12); c.drawString(369, 570, "Transaction History")
+c.setFont("Helvetica", 6)
+centres = [(32, "Date"), (65, "Time"), (111, "Bank Name"), (171, "Account Number"), (290, "Sender"), (476, "Receiver"),
+           (621, "Payment ID/Reference Number"), (692, "Pay/Collect"), (739, "Amount (in Rs.)"), (780, "DR/CR"), (811, "Status")]
+for x, name in centres:
+    c.drawCentredString(x, 537, name)
+for i in range(8):
+    me, other = "sample.me@upi(SAMPLE NAME)", f"sample{i}@okbank({people[i % 3]})"
+    credit = i % 4 == 1
+    line = [f"{10 + i}/12/2026", "10:15:00", "Sample Bank", "XXXXXX0000", other if credit else me, me if credit else other,
+            f"6344000000{i:02}", "PAY", f"{50 + i * 10}.50", "CR" if credit else "DR", "FAILURE" if i == 3 else "SUCCESS"]
+    for (x, _), text in zip(centres, line):
+        c.drawCentredString(x, 526 - i * 10.5, text)
+c.save()
+
 writer = PdfWriter(clone_from=PdfReader("grid.pdf"))
 writer.encrypt("sample-123", algorithm="AES-256")
 writer.write("password.pdf")

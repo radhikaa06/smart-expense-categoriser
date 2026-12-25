@@ -161,3 +161,19 @@ describe('through the API', () => {
     });
   });
 });
+
+describe('text used to choose a category', () => {
+  const { paymentText } = require('../src/services/paymentText');
+
+  test.each([
+    ['UPI/DR/617745480129/SAMPLE STORE/HDFC/57500000/UPI', 'SAMPLE STORE'],
+    ['UPI/CR/617745480129/SAMPLE NAME/PUNB/2226/Payment from PhonePe', 'SAMPLE NAME'],
+    ['UPI/CR/617745480129/SAMPLE SHOP/UTIB/1000/Refund for your order', 'SAMPLE SHOP Refund for your order'],
+    ['Paid to SAMPLE STORE, store.1@okbank (UPI 617745480129)', 'SAMPLE STORE'],
+    ['Received from SAMPLE NAME (UPI 617745480129)', 'SAMPLE NAME'],
+    ['UPI/DR/SAMPLE KIRANA STORE/groceries', 'UPI/DR/SAMPLE KIRANA STORE/groceries'],
+    ['ATM CASH WITHDRAWAL', 'ATM CASH WITHDRAWAL'],
+  ])('%s', (description, text) => {
+    expect(paymentText(description)).toBe(text);
+  });
+});

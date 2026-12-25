@@ -18,7 +18,7 @@ is not sure about a line, it asks instead of guessing silently.
 
 ## What it does
 
-**Import.** Upload the original statement from your bank as PDF, Excel or CSV. Amounts read
+**Import.** Upload the original statement from a bank, PhonePe or BHIM as PDF, Excel or CSV. Amounts read
 from a PDF are checked against its balance column before anything is saved. Rows that cannot be read are listed with their line
 number, and uploading the same file twice adds nothing.
 
@@ -160,7 +160,8 @@ Open http://localhost:5173, create an account and upload
 <br>
 
 The app accepts `.pdf`, `.xlsx` and `.csv` files and finds the table in them. It needs these
-columns; `Reference No` is optional, and account details above the table are ignored. Common bank names such as `Transaction Date`, `Narration` and `Debit (INR)` also work.
+columns; `Reference No` is optional, and account details above the table are ignored. Statements
+with one amount column and a debit/credit type, as in PhonePe and BHIM, also work. Common bank names such as `Transaction Date`, `Narration` and `Debit (INR)` also work.
 
 | Date | Description | Reference No | Debit | Credit |
 |---|---|---|--:|--:|
@@ -181,7 +182,7 @@ cd backend && npm test
 cd ml-service; .venv\Scripts\python -m pytest
 ```
 
-99 backend tests and 11 ML service tests run on every push. They cover imports,
+111 backend tests and 11 ML service tests run on every push. They cover imports,
 calculations, access control between users and the fallback to keyword rules. The frontend
 has no automated tests yet.
 

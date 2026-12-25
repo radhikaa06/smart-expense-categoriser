@@ -96,14 +96,14 @@ export default function Upload() {
         >
           {file ? <FileCheck aria-hidden="true" /> : <CloudUpload aria-hidden="true" />}
           <span className="drop-title">
-            {file ? file.name : 'Choose your bank statement, or drop it here'}
+            {file ? file.name : 'Choose your statement, or drop it here'}
           </span>
-          <span className="muted">{file ? 'Click to choose another file' : 'PDF, Excel or CSV from your bank, up to 4 MB'}</span>
+          <span className="muted">{file ? 'Click to choose another file' : 'PDF, Excel or CSV, up to 4 MB'}</span>
           <input type="file" accept=".pdf,.xlsx,.xls,.csv,.txt" onChange={choose} />
         </label>
         <p className="muted">
-          Upload the original file from your bank; the app finds the transaction table itself. It
-          needs a date, description, debit and credit column. Repeated transactions are skipped.
+          Upload the original statement from your bank, PhonePe or BHIM. The app finds the
+          transactions itself and skips the ones you already added.
         </p>
         {needsPassword && (
           <label>
@@ -151,6 +151,11 @@ export default function Upload() {
             <li>
               <strong>{result.failed}</strong> could not be read
             </li>
+            {result.notPaid > 0 && (
+              <li>
+                <strong>{result.notPaid}</strong> failed payments, left out
+              </li>
+            )}
           </ul>
 
           {result.errors.length > 0 && (

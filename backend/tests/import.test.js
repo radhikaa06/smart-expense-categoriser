@@ -75,6 +75,7 @@ describe('POST /transactions/import', () => {
     expect(response.status).toBe(200);
     expect(response.body).toEqual({
       totalRows: 10,
+      notPaid: 0,
       imported: 10,
       duplicates: 0,
       failed: 0,
@@ -286,6 +287,74 @@ describe('original PDF and Excel statements', () => {
       { date: '2026-05-05', description: '=1+1', reference: '', type: 'DEBIT', amountPaise: 7505 },
     ]);
     expect(csv.split('\r\n')[1]).toBe("2026-05-05,'=1+1,,75.05,");
+  });
+});
+
+describe('statements from UPI apps', () => {
+  const read = (name) =>
+    readStatementFile(fs.readFileSync(path.join(__dirname, 'fixtures', name)));
+
+  test('reads a PhonePe PDF with one amount column', async () => {
+    const { rows, errors } = await read('phonepe.pdf');
+    expect(errors).toEqual([]);
+    expect(rows).toHaveLength(10);
+    const people = ['SAMPLE TEA STALL', 'SAMPLE KIRANA STORE', 'SAMPLE FRIEND'];
+    rows.forEach((row, i) => {
+      const verb = i === 4 ? 'Received from' : 'Paid to';
+      expect(row).toMatchObject({
+        date: `2026-12-${24 - i}`,
+        type: i === 4 ? 'CREDIT' : 'DEBIT',
+        amountPaise: 100000 + i * 2500,
+        description: `${verb} ${people[i % 3]} (UPI 6353000000${String(i).padStart(2, '0')})`,
+      });
+    });
+  });
+
+  test('reads a BHIM PDF, names the other person and leaves out failed payments', async () => {
+    const { rows, errors, notPaid } = await read('bhim.pdf');
+    expect(errors).toEqual([]);
+    expect(notPaid).toBe(1);
+    expect(rows).toHaveLength(7);
+    expect(rows.slice(0, 2)).toMatchObject([
+      {
+        date: '2026-12-10',
+        type: 'DEBIT',
+        amountPaise: 5050,
+        description: 'Paid to SAMPLE TEA STALL, sample0@okbank (UPI 634400000000)',
+      },
+      {
+        date: '2026-12-11',
+        type: 'CREDIT',
+        amountPaise: 6050,
+        description: 'Received from SAMPLE KIRANA STORE, sample1@okbank (UPI 634400000001)',
+      },
+    ]);
+  });
+
+  test('takes the direction from the text when there is no type column', () => {
+    const { rows, errors } = parseStatement(
+      'Date,Details,Amount\n24 Dec 2026,Paid to SAMPLE SHOP,Rs.50\n"Dec 23, 2026",Received from SAMPLE,₹75.50\n23 Dec 2026,tea,20'
+    );
+    expect(rows).toMatchObject([
+      { date: '2026-12-24', type: 'DEBIT', amountPaise: 5000 },
+      { date: '2026-12-23', type: 'CREDIT', amountPaise: 7550 },
+    ]);
+    expect(errors).toEqual([
+      { row: 4, message: 'It is not clear if this money was paid or received' },
+    ]);
+  });
+
+  test('counts a payment once when it is in the bank and the PhonePe statement', async () => {
+    const bank = `${HEADER}\n25/12/2026,UPI/DR/635300000000/SAMPLE TEA/SBIN/1/UPI,R1,"1,000.00",\n`;
+    expect((await upload(tokenA, bank)).body.imported).toBe(1);
+    const pdf = fs.readFileSync(path.join(__dirname, 'fixtures', 'phonepe.pdf'));
+    const result = await upload(tokenA, pdf, 'phonepe.pdf');
+    expect(result.body).toMatchObject({ totalRows: 10, imported: 9, duplicates: 1 });
+  });
+
+  test('keeps a payment and its refund that share one UPI number', async () => {
+    const both = `${HEADER}\n20/11/2026,UPI/DR/632400000001/SHOP/UPI,,90.00,\n21/11/2026,UPI/CR/632400000001/SHOP/UPI,,,90.00\n`;
+    expect((await upload(tokenA, both)).body.imported).toBe(2);
   });
 });
 

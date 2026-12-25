@@ -56,11 +56,12 @@ a form field named `file`. A protected PDF also needs a `password` field; withou
 it the answer is 422 with the code `PDF_PASSWORD`. The password is not saved. Good rows are saved even if other rows are wrong.
 
 ```json
-{ "totalRows": 10, "imported": 8, "duplicates": 1, "failed": 1,
+{ "totalRows": 10, "imported": 8, "duplicates": 1, "notPaid": 0, "failed": 1,
   "errors": [{ "row": 5, "message": "Debit is not a valid amount" }] }
 ```
 
 A row is identified by its date, amount, type, description and reference number.
-If the same statement is uploaded once as PDF and once as CSV, payments with a UPI
-number in the description are still recognised. If a statement has no reference numbers, two identical payments on the same day
+If the same statement is uploaded once as PDF and once as CSV, or a payment stands in
+both a bank and a PhonePe statement, it is recognised by its UPI number. `notPaid`
+counts failed payments, which are left out. If a statement has no reference numbers, two identical payments on the same day
 are treated as one.

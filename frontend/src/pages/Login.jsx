@@ -44,7 +44,7 @@ export default function Login({ notice, onLogin }) {
         <Brand />
         <h1>See where your money goes.</h1>
         <p>
-          Upload your bank statement as PDF, Excel or CSV. The app sorts each payment, tracks your budgets and goals,
+          Upload your bank, PhonePe or BHIM statement. The app sorts each payment, tracks your budgets and goals,
           and asks you when it is not sure.
         </p>
         <ul className="examples" aria-label="Examples">

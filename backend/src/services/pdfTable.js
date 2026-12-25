@@ -1,12 +1,32 @@
 const { HttpError } = require('../errors');
-const { findColumns, parseDate, rupeesToPaise, REQUIRED_COLUMNS } = require('./tableFormat');
+const {
+  findColumns,
+  missingColumns,
+  parseDate,
+  rupeesToPaise,
+  cleanAmount,
+} = require('./tableFormat');
 
 // A PDF has no rows or columns, only pieces of text with a position. This file
 // rebuilds the transaction table from those positions.
 
 const MAX_PAGES = 200;
-const AMOUNT_COLUMNS = ['debit', 'credit', 'balance'];
-const TABLE_HEADER = ['Date', 'Description', 'Reference No', 'Debit', 'Credit', 'Balance'];
+const AMOUNT_COLUMNS = ['debit', 'credit', 'balance', 'amount'];
+// Text that can wrap over several lines. Type and status are always one word.
+const TEXT_COLUMNS = ['description', 'reference', 'sender', 'receiver'];
+const COLUMN_TITLES = {
+  date: 'Date',
+  description: 'Description',
+  reference: 'Reference No',
+  debit: 'Debit',
+  credit: 'Credit',
+  balance: 'Balance',
+  amount: 'Amount',
+  type: 'Type',
+  sender: 'Sender',
+  receiver: 'Receiver',
+  status: 'Status',
+};
 
 async function openPdf(buffer, password) {
   // unpdf is an ES module, so it is loaded with import().
@@ -109,7 +129,7 @@ function findPdfHeader(lines) {
       const found = findColumns(columns.map((column) => column.text));
       const usesValueDate = /value/i.test(columns[found.date]?.text ?? '');
       const score = Object.keys(found).length - (usesValueDate ? 0.5 : 0);
-      if (score >= bestScore && REQUIRED_COLUMNS.every((name) => found[name] !== undefined)) {
+      if (score >= bestScore && missingColumns(found).length === 0) {
         for (const [name, index] of Object.entries(found)) columns[index].name = name;
         best = { columns, end: start + size };
         bestScore = score;
@@ -138,22 +158,24 @@ const COLUMN_RULES = {
     columns.find((column) => column.x1 >= cell.x1 - 2) ?? columns.at(-1),
 };
 
-const cleanAmount = (text) => text.replace(/^(₹|rs\.?|inr)\s*/i, '').replace(/\s*(cr|dr)\.?$/i, '');
+const isAmountText = (text) => rupeesToPaise(cleanAmount(text.replace(/^[+-]\s*/, ''))) !== null;
 
 // Splits one page into row starts (a date with amounts) and pieces of text.
 function readCells(lines, columns, ruleForAmounts) {
   const starts = [];
-  const texts = { description: [], reference: [] };
+  const texts = Object.fromEntries(TEXT_COLUMNS.map((name) => [name, []]));
   for (const { cells, height } of lines) {
     const row = {};
     for (const cell of cells) {
-      const isAmount = rupeesToPaise(cleanAmount(cell.text)) !== null;
+      const isAmount = isAmountText(cell.text);
       const rule = isAmount ? ruleForAmounts : COLUMN_RULES.nearest;
       const { name } = rule(cell, columns);
       if (AMOUNT_COLUMNS.includes(name)) {
         if (isAmount) row[name] = cell.text;
       } else if (name === 'date') {
         if (parseDate(cell.text)) Object.assign(row, { date: cell.text, y: cell.y, height });
+      } else if (name === 'type' || name === 'status') {
+        row[name] = cell.text;
       } else if (name && !/^(grand )?total$/i.test(cell.text)) {
         texts[name].push({ ...cell, height });
       }
@@ -164,31 +186,46 @@ function readCells(lines, columns, ruleForAmounts) {
 }
 
 // Gives each row its text. Long text wraps over several lines, and some banks
-// centre the date beside it. Lines of one row stand closer together than lines
-// of two rows, so the gaps show where a row ends.
+// centre the date beside it. Between two dates, the widest gap in the text shows
+// where one row ends and the next begins.
 function textForRows(starts, cells) {
-  const gaps = cells.slice(1).map((cell, index) => cell.y - cells[index].y);
-  const lineGap = Math.min(...gaps.filter((gap) => gap > 3));
-  const blocks = [];
-  cells.forEach((cell, index) => {
-    if (index > 0 && gaps[index - 1] <= lineGap * 1.2) blocks.at(-1).push(cell);
-    else blocks.push([cell]);
-  });
-
   const rows = starts.map(() => []);
-  for (const block of blocks) {
-    const inside = starts.flatMap((start, index) =>
-      start.y > block[0].y - start.height && start.y < block.at(-1).y + start.height ? [index] : []
-    );
-    // No date beside it: a note or footer, not a transaction.
-    if (inside.length === 0) continue;
-    // Rows without space between them: each one begins on the line of its date.
-    for (const cell of block) {
-      const owner = inside.findLast((index) => starts[index].y <= cell.y + 3) ?? inside[0];
-      rows[owner].push(cell);
+  if (starts.length === 0 || cells.length === 0) return rows;
+  const gapAfter = (index) => cells[index + 1].y - cells[index].y;
+
+  // firstCells[i] is the position of the first cell of row i.
+  const firstCells = [0];
+  for (let row = 1; row < starts.length; row += 1) {
+    const from = cells.findLastIndex((cell) => cell.y <= starts[row - 1].y + 3);
+    const to = cells.findIndex((cell) => cell.y >= starts[row].y - 3);
+    const between = [];
+    for (let index = Math.max(from, 0); index < (to < 0 ? cells.length - 1 : to); index += 1) {
+      between.push(index);
     }
+    const widest = Math.max(...between.map(gapAfter));
+    const isClear = between.filter((index) => gapAfter(index) > widest * 0.87).length === 1;
+    // Rows without space between them begin on the line of their date.
+    const nextRow = to < 0 ? cells.length : to;
+    firstCells.push(isClear ? between.find((index) => gapAfter(index) === widest) + 1 : nextRow);
   }
-  return rows;
+  firstCells.push(cells.length);
+  starts.forEach((_, row) => rows[row].push(...cells.slice(firstCells[row], firstCells[row + 1])));
+
+  // Notes above the first row or under the last one stand further away than the
+  // lines inside a row.
+  const inside = rows.slice(1, -1).flatMap((row) => row.slice(1).map((cell, i) => cell.y - row[i].y));
+  const limit = Math.max(starts[0].height * 1.9, ...inside.map((gap) => gap * 1.3));
+  return rows.map((row, index) => {
+    if (index > 0 && index < rows.length - 1) return row;
+    const nearest = row.findIndex((cell) => cell.y >= starts[index].y - 3);
+    const middle = nearest < 0 ? row.length - 1 : nearest;
+    if (middle < 0 || Math.abs(row[middle].y - starts[index].y) > limit) return [];
+    let first = middle;
+    let last = middle;
+    while (first > 0 && row[first].y - row[first - 1].y <= limit) first -= 1;
+    while (last < row.length - 1 && row[last + 1].y - row[last].y <= limit) last += 1;
+    return row.slice(first, last + 1);
+  });
 }
 
 // A word that is wider than its column is cut at the edge, and the next line
@@ -212,22 +249,24 @@ function joinText(cells, edge) {
 function readRows(pages, ruleForAmounts) {
   const parsed = pages.map(({ lines, columns }) => {
     const { starts, texts } = readCells(lines, columns, ruleForAmounts);
-    return {
-      starts,
-      descriptions: textForRows(starts, texts.description),
-      references: textForRows(starts, texts.reference),
-    };
+    return { starts, texts: TEXT_COLUMNS.map((name) => textForRows(starts, texts[name])) };
   });
-  const edge = Math.max(
-    ...parsed.flatMap((page) => page.descriptions.flat().map((cell) => cell.x1))
+  const edges = TEXT_COLUMNS.map((_, column) =>
+    Math.max(...parsed.flatMap(({ texts }) => texts[column].flat().map((cell) => cell.x1)))
   );
 
-  return parsed.flatMap(({ starts, descriptions, references }) =>
-    starts.map((row, index) => ({
-      ...row,
-      description: joinText(descriptions[index], edge),
-      reference: references[index].map((cell) => cell.text).join(''),
-    }))
+  return parsed.flatMap(({ starts, texts }) =>
+    starts.map((start, index) => {
+      const row = { ...start };
+      TEXT_COLUMNS.forEach((name, column) => {
+        const cells = texts[column][index];
+        row[name] =
+          name === 'reference'
+            ? cells.map((cell) => cell.text).join('')
+            : joinText(cells, edges[column]);
+      });
+      return row;
+    })
   );
 }
 
@@ -266,7 +305,7 @@ function chooseRows(pages) {
   if (proved.length > 0) return proved.reduce((a, b) => (b.length > a.length ? b : a));
 
   // Without a balance to check, every rule has to give the same amounts.
-  const amounts = (rows) => JSON.stringify(rows.map(({ debit, credit }) => [debit, credit]));
+  const amounts = (rows) => JSON.stringify(rows.map(({ debit, credit, amount }) => [debit, credit, amount]));
   if (results.every((rows) => amounts(rows) === amounts(results[0])) && withBalance.length === 0) {
     return results[0];
   }
@@ -315,7 +354,7 @@ async function readPdfTable(buffer, password) {
     if (!columns) {
       throw new HttpError(
         422,
-        'No transaction table was found in this PDF. It needs date, description, debit and credit columns.'
+        'No transaction table was found in this PDF. It needs a date, a description and amounts.'
       );
     }
     const rows = chooseRows(pages);
@@ -323,16 +362,12 @@ async function readPdfTable(buffer, password) {
       throw new HttpError(422, 'No transactions could be read from the table in this PDF.');
     }
 
+    const names = Object.keys(COLUMN_TITLES).filter((name) =>
+      columns.some((column) => column.name === name)
+    );
     return [
-      TABLE_HEADER,
-      ...rows.map((row) => [
-        row.date,
-        row.description.slice(0, 255),
-        row.reference,
-        cleanAmount(row.debit || ''),
-        cleanAmount(row.credit || ''),
-        cleanAmount(row.balance || ''),
-      ]),
+      names.map((name) => COLUMN_TITLES[name]),
+      ...rows.map((row) => names.map((name) => row[name] ?? '')),
     ];
   } finally {
     await pdf.loadingTask?.destroy();
