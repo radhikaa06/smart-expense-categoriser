@@ -5,7 +5,7 @@
 [![Tests](https://github.com/radhikaa06/smart-expense-categoriser/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/radhikaa06/smart-expense-categoriser/actions/workflows/test.yml)
 [![Live check](https://github.com/radhikaa06/smart-expense-categoriser/actions/workflows/monitor.yml/badge.svg?branch=main)](https://github.com/radhikaa06/smart-expense-categoriser/actions/workflows/monitor.yml)
 
-A web app that reads an Indian bank or UPI statement, sorts every payment into a
+A web app that reads an Indian bank statement (PDF, Excel or CSV), sorts every payment into a
 category, and turns the result into budgets, savings goals and monthly reports.
 
 A line such as `UPI/DR/SAMPLE KIRANA STORE/groceries` becomes **Groceries**. When the app

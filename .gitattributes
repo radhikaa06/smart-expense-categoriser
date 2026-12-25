@@ -1,0 +1,4 @@
+# Git must not change line endings inside these files.
+*.pdf binary
+*.xlsx binary
+*.png binary
