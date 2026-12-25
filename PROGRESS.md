@@ -148,8 +148,8 @@ waiting for the label check.
 
 ## Own categories: built 2026-12-25
 - Branch: own-categories. 148 Jest tests passing.
-- New table `Category`. No existing table or row changes. The migration must run
-  on the live database before the code is merged.
+- New table `Category`. No existing table or row changes. The migration ran
+  on the live database before the code was merged.
 - Each user can add, rename and delete categories, on the Categories page or
   from any category list. Deleting one moves its payments.
 - Order: choice for a name, words of own categories, model, keyword rules.
