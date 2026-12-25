@@ -566,6 +566,7 @@ form.card > button { justify-self: start; }
   .transaction:has(.confirm) .row-actions { grid-column: 2 / -1; }
   .built-in { grid-template-columns: 1fr 1fr; gap: 12px; }
   .built-in li { gap: 9px; font-size: 0.88rem; }
+  .built-in .tile { width: 32px; height: 32px; }
   .rows > li:has(> .small) { flex-wrap: wrap; }
   .rows > li > .small { flex: 1 1 100%; margin-left: 51px; }
   .payment { flex-wrap: wrap; }
