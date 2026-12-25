@@ -15,7 +15,7 @@ const COLUMN_NAMES = {
   ],
   debit: ['debit', 'debit amount', 'withdrawal', 'withdrawals', 'withdrawal amount', 'withdrawal amt'],
   credit: ['credit', 'credit amount', 'deposit', 'deposits', 'deposit amount', 'deposit amt'],
-  // UPI apps use one amount column and write the direction beside it.
+  // Paytm splits the date and the time, UPI apps use one amount column and write the direction beside it.
   amount: ['amount', 'amount in rs', 'amount in inr', 'transaction amount'],
   type: ['type', 'dr cr', 'cr dr', 'debit credit', 'transaction type'],
   sender: ['sender', 'payer', 'from'],
@@ -35,6 +35,26 @@ function rupeesToPaise(text) {
 
   const paise = Number(match[1]) * 100 + Number((match[2] || '').padEnd(2, '0'));
   return Number.isSafeInteger(paise) ? paise : null;
+}
+
+// Paytm prints "24 Dec" without a year. The period above the table, for example
+// "1 JUL'26 - 24 DEC'26", shows which year it is.
+function findPeriod(text) {
+  const day = "(\\d{1,2})(?:st|nd|rd|th)? ([a-z]{3})[a-z]*,?(?: ?'?| 20)(\\d{2})";
+  const match = new RegExp(`\\b${day}\\s*(?:-|–|to)\\s*${day}\\b`, 'i').exec(text);
+  if (!match) return null;
+  const from = parseDate(`${match[1]} ${match[2]} ${match[3]}`);
+  const to = parseDate(`${match[4]} ${match[5]} ${match[6]}`);
+  return from && to && from <= to ? { from, to } : null;
+}
+
+function addYear(text, period) {
+  if (!period || !/^\d{1,2} [a-z]{3}$/i.test(text)) return text;
+  const years = [period.from, period.to].map((date) => date.slice(0, 4));
+  const inside = years
+    .map((year) => `${text} ${year}`)
+    .filter((full) => parseDate(full) >= period.from && parseDate(full) <= period.to);
+  return inside[0] ?? text;
 }
 
 // Accepts 15/01/2026, 15-01-26, 2026-01-15, 15-Jan-26, 15 Jan 2026 and
@@ -104,4 +124,13 @@ function cleanAmount(text) {
   return text.replace(/^(₹|rs\.?|inr)\s*/i, '').replace(/\s*\(?(cr|dr)\.?\)?$/i, '');
 }
 
-module.exports = { COLUMN_NAMES, missingColumns, findColumns, parseDate, rupeesToPaise, cleanAmount };
+module.exports = {
+  COLUMN_NAMES,
+  missingColumns,
+  findColumns,
+  findPeriod,
+  addYear,
+  parseDate,
+  rupeesToPaise,
+  cleanAmount,
+};

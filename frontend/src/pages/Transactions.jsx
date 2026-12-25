@@ -24,16 +24,23 @@ function Row({ item, onError }) {
   useEffect(() => onError(error), [error, onError]);
 
   // Saving a category, even the same one, tells the backend the user is sure.
-  const saveCategory = (value) =>
-    save(() =>
-      api.put(`/transactions/${item.id}`, {
+  const saveCategory = (value) => {
+    let alsoChanged = 0;
+    return save(async () => {
+      const saved = await api.put(`/transactions/${item.id}`, {
         date: item.date.slice(0, 10),
         description: item.description,
         amountPaise: item.amountPaise,
         type: item.type,
         category: value,
-      })
-    ).then((done) => done && showToast(`Saved as ${value}`));
+      });
+      alsoChanged = saved.alsoChanged;
+    }).then((done) => {
+      if (!done) return;
+      const more = alsoChanged > 0 ? `, and ${alsoChanged} more with this name` : '';
+      showToast(`Saved as ${value}${more}`);
+    });
+  };
 
   return (
     <li className={item.needsReview ? 'transaction unsure' : 'transaction'}>

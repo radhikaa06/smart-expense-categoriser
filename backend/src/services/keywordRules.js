@@ -27,7 +27,7 @@ const RULES = [
   {
     category: 'Bills & Recharge',
     keywords: [
-      'recharge', 'airtel', 'jio', 'vodafone', 'bsnl', 'electricity', 'bescom',
+      'recharge', 'recharged', 'recharges', 'airtel', 'jio', 'vodafone', 'bsnl', 'electricity', 'bescom',
       'bill', 'billpay', 'bbps', 'broadband', 'fibernet', 'dth', 'tata play',
       'gas', 'indane', 'water', 'postpaid', 'prepaid', 'wifi',
     ],
@@ -36,7 +36,7 @@ const RULES = [
     category: 'Groceries',
     keywords: [
       'blinkit', 'zepto', 'bigbasket', 'instamart', 'dmart', 'jiomart', 'kirana',
-      'grocery', 'groceries', 'supermarket', 'reliance fresh', 'milk', 'dairy',
+      'grocery', 'groceries', 'supermarket', 'supermarts', 'reliance fresh', 'milk', 'dairy',
       'vegetable', 'vegetables', 'bread', 'paneer', 'biscuits',
     ],
   },
@@ -46,13 +46,13 @@ const RULES = [
       'swiggy', 'zomato', 'dominos', 'mcdonalds', 'kfc', 'pizza', 'burger',
       'restaurant', 'cafe', 'starbucks', 'chai', 'tea', 'bakery', 'dhaba',
       'sweets', 'haldiram', 'subway', 'biryani', 'canteen', 'mess', 'juice',
-      'food', 'veg', 'fried rice',
+      'food', 'veg', 'fried rice', 'dosa', 'eatclub', 'bakers', 'burger king',
     ],
   },
   {
     category: 'Transport',
     keywords: [
-      'uber', 'ola', 'rapido', 'irctc', 'metro', 'redbus', 'petrol', 'fuel',
+      'uber', 'ola', 'rapido', 'irctc', 'metro', 'redbus', 'rsrtc', 'petrol', 'fuel',
       'indian oil', 'iocl', 'hpcl', 'bpcl', 'fastag', 'toll', 'parking',
       'makemytrip', 'goibibo', 'indigo', 'air india', 'railway', 'railways',
       'auto', 'bus', 'station', 'travels',
@@ -81,6 +81,7 @@ const RULES = [
       'amazon', 'flipkart', 'myntra', 'ajio', 'meesho', 'nykaa', 'decathlon',
       'reliance digital', 'croma', 'tatacliq', 'tata cliq', 'snapdeal',
       'lifestyle', 'pantaloons', 'zara', 'mall', 'firstcry', 'purse',
+      'zudio', 'westside', 'ekart', 'savana', 'boutique',
     ],
   },
   {

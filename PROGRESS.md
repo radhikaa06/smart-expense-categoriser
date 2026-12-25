@@ -99,7 +99,7 @@ waiting for the label check.
 - Limits: no scanned PDFs, no old .xls files, no statements with one amount
   column. Most payments to people are marked for review by the model.
 
-## PhonePe and BHIM statements: built 2026-12-25
+## PhonePe and BHIM statements: live since 2026-12-25
 - Branch: upi-app-statements. 111 Jest tests passing.
 - One amount column with a debit/credit type is supported. Failed BHIM payments
   are left out. The UPI number stops one payment from being counted twice.
@@ -110,6 +110,17 @@ waiting for the label check.
   answer Transport. Accuracy on the test set did not change (75.0%).
 - Limits: names of people and unknown shops go to the review list. Google Pay
   and Paytm files are not tested.
+
+## Names, Google Pay and Paytm: built 2026-12-25, not live yet
+- Branch: remember-payees. 128 Jest tests passing. No database change.
+- Payments to people become Transfers. The app decides this from a list of
+  surnames, business words and the UPI id, so it can be wrong for a shop that
+  is registered under a person's name.
+- A correction is copied to the other payments with the same name and used in
+  later uploads. Rows the user chose are not changed. Two different choices for
+  one name switch this off for that name.
+- Rows to review in the three real files: from 334 to 149 of 376.
+- Google Pay and Paytm: made-up files only, no real statement tested yet.
 
 Notes:
 - Prisma is pinned to 6.19.3 (simpler setup for a CommonJS project).

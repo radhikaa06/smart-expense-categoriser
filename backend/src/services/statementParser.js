@@ -37,17 +37,17 @@ function readDirection({ type, amount, description }) {
   }
   if (/^-/.test(amount)) return 'debit';
   if (/^\+/.test(amount)) return 'credit';
-  if (/^(paid|sent|payment) to\b/i.test(description)) return 'debit';
-  if (/^received from\b/i.test(description)) return 'credit';
+  if (/^(paid|sent|payment|money sent|self transfer) to\b/i.test(description)) return 'debit';
+  if (/^(money )?received from\b/i.test(description)) return 'credit';
   return null;
 }
 
 // PhonePe writes the name, transaction id, UTR and account in one cell. UTR is
 // the 12-digit number that every bank and app shows for the same UPI payment.
 function tidyUpiText(text) {
-  const [name] = text.split(/\s*\b(?:UPI )?(?:Transaction ID|UTR No)\b/i);
+  const [name] = text.split(/\s*\b(?:UPI )?(?:Transaction ID|UTR No|Ref(?:erence)?\.? No|ID\s*:)/i);
   if (!name || name === text) return text;
-  const utr = /\b(?:UTR No\.?|UPI Transaction ID)\s*:?\s*(\d{12})\b/i.exec(text);
+  const utr = /\b(?:UTR No\.?|UPI Transaction ID|UPI Ref(?:erence)?\.? No\.?)\s*:?\s*(\d{12})\b/i.exec(text);
   const id = /\bTransaction ID\s*:?\s*(\w+)/i.exec(text);
   if (utr) return `${name} (UPI ${utr[1]})`;
   return id ? `${name} (ID ${id[1]})` : name;
@@ -63,6 +63,12 @@ function describeParty(cells, direction) {
   return `${direction === 'debit' ? 'Paid to' : 'Received from'} ${name}${upi}`;
 }
 
+// Paytm's Excel file has the UPI number in its own column.
+function addUpiNumber(description, reference) {
+  const isNew = /^\d{12}$/.test(reference) && !description.includes(reference);
+  return isNew ? `${description} (UPI ${reference})` : description;
+}
+
 // Turns a row with one amount column into a row with debit and credit. Returns
 // null when the direction is not known.
 function splitAmount(cells) {
@@ -71,7 +77,7 @@ function splitAmount(cells) {
   return {
     ...cells,
     description: cells.description
-      ? tidyUpiText(cells.description)
+      ? addUpiNumber(tidyUpiText(cells.description), cells.reference)
       : describeParty(cells, direction),
     debit: '',
     credit: '',

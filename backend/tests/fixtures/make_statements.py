@@ -96,6 +96,43 @@ for i in range(8):
         c.drawCentredString(x, 526 - i * 10.5, text)
 c.save()
 
+# Google Pay and Paytm. Drawn from general knowledge of these apps, not from a
+# real file: no type column, and Paytm has a sign but no year.
+def app_file(name, title, header, columns, line):
+    c = canvas.Canvas(name, pagesize=A4)
+    c.setFont("Helvetica", 12); c.drawString(40, 800, title[0]); c.drawString(40, 782, title[1])
+    c.setFont("Helvetica", 10)
+    for x, text in zip(columns, header):
+        c.drawString(x, 740, text)
+    c.setFont("Helvetica", 9)
+    for i in range(8):
+        for x, dy, text in line(i):
+            c.drawString(x, 712 - i * 72 - dy, text)
+    c.save()
+
+
+def google_pay(i):
+    credit = i == 3
+    return [(40, 0, f"{20 - i:02} Dec, 2026"), (40, 13, "10:15 AM"),
+            (150, 0, ("Received from " if credit else "Paid to ") + people[i % 3]),
+            (150, 13, f"UPI Transaction ID: 6355000000{i:02}"),
+            (150, 26, ("Paid to" if credit else "Paid by") + " Sample Bank 0000"), (500, 0, f"₹{1200 + i}".replace("₹", "Rs."))]
+
+
+def paytm(i):
+    credit = i == 3
+    day = ["02 Jan", "31 Dec", "30 Dec", "29 Dec", "28 Dec", "27 Dec", "26 Dec", "25 Dec"][i]
+    return [(40, 0, day), (40, 13, "10:15 AM"), (120, 0, ("Received from " if credit else "Paid to ") + people[i % 3]),
+            (120, 13, f"UPI ID: sample{i}@paytm on"), (120, 26, f"UPI Ref No: 6356000000{i:02}"),
+            (300, 0, "Tag:"), (300, 13, "# Food"), (400, 0, "Sample Bank - 00"),
+            (500, 0, ("+ " if credit else "- ") + f"Rs.{80 + i}")]
+
+
+app_file("google-pay.pdf", ["Transaction statement", "01 July 2026 - 24 December 2026"],
+         ["Date & time", "Transaction details", "Amount"], [40, 150, 500], google_pay)
+app_file("paytm.pdf", ["Paytm Statement for", "1 JUL'26 - 5 JAN'27"],
+         ["Date & Time", "Transaction Details", "Notes & Tags", "Your Account", "Amount"], [40, 120, 300, 400, 500], paytm)
+
 writer = PdfWriter(clone_from=PdfReader("grid.pdf"))
 writer.encrypt("sample-123", algorithm="AES-256")
 writer.write("password.pdf")

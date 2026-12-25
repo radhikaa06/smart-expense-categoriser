@@ -6,7 +6,7 @@ const { transactionSchema, transactionQuerySchema, idSchema } = require('../sche
 const { findOwnTransaction } = require('../services/transactionAccess');
 const { importStatement } = require('../services/statementImport');
 const { readStatementFile, toCsv } = require('../services/statementFile');
-const { categoriseAll } = require('../services/categoriser');
+const { categoriseForUser, applyChoice } = require('../services/userCategories');
 const { HttpError } = require('../errors');
 const { monthRange } = require('../month');
 
@@ -76,7 +76,7 @@ function toData(input) {
 router.post('/', async (req, res) => {
   const input = transactionSchema.parse(req.body);
   // If the user did not choose a category, the model or the rules pick one.
-  const picked = input.category ? chosenByUser : (await categoriseAll([input]))[0];
+  const picked = input.category ? chosenByUser : (await categoriseForUser(req.userId, [input]))[0];
   const transaction = await prisma.transaction.create({
     data: { ...toData(input), ...picked, userId: req.userId },
   });
@@ -110,12 +110,16 @@ router.get('/:id', (req, res) => {
 
 router.put('/:id', async (req, res) => {
   const input = transactionSchema.parse(req.body);
-  const picked = input.category ? chosenByUser : (await categoriseAll([input]))[0];
+  const picked = input.category ? chosenByUser : (await categoriseForUser(req.userId, [input]))[0];
   const transaction = await prisma.transaction.update({
     where: { id: req.transaction.id },
     data: { ...toData(input), ...picked },
   });
-  res.json(transaction);
+  // Only a new choice is copied to other payments, not a change of the notes.
+  const isNewChoice =
+    input.category && (req.transaction.needsReview || req.transaction.category !== input.category);
+  const alsoChanged = isNewChoice ? await applyChoice(req.userId, transaction) : 0;
+  res.json({ ...transaction, alsoChanged });
 });
 
 router.delete('/:id', async (req, res) => {

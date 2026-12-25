@@ -163,7 +163,7 @@ describe('through the API', () => {
 });
 
 describe('text used to choose a category', () => {
-  const { paymentText } = require('../src/services/paymentText');
+  const { paymentText } = require('../src/services/payee');
 
   test.each([
     ['UPI/DR/617745480129/SAMPLE STORE/HDFC/57500000/UPI', 'SAMPLE STORE'],
@@ -171,9 +171,40 @@ describe('text used to choose a category', () => {
     ['UPI/CR/617745480129/SAMPLE SHOP/UTIB/1000/Refund for your order', 'SAMPLE SHOP Refund for your order'],
     ['Paid to SAMPLE STORE, store.1@okbank (UPI 617745480129)', 'SAMPLE STORE'],
     ['Received from SAMPLE NAME (UPI 617745480129)', 'SAMPLE NAME'],
+    ['Paid to XXXXXXXXpto, zepto.payu@okbank (UPI 617745480129)', 'zepto payu'],
     ['UPI/DR/SAMPLE KIRANA STORE/groceries', 'UPI/DR/SAMPLE KIRANA STORE/groceries'],
     ['ATM CASH WITHDRAWAL', 'ATM CASH WITHDRAWAL'],
   ])('%s', (description, text) => {
     expect(paymentText(description)).toBe(text);
+  });
+});
+
+describe('people and shops', () => {
+  const { isPerson, payeeKey } = require('../src/services/payee');
+
+  test.each([
+    ['UPI/DR/617745480129/ASHA  SHARMA/HDFC/57500000/UPI', true],
+    ['Paid to Ravi Kumar (UPI 617745480129)', true],
+    ['Paid to XXXXXXXXarma, asha@okbank (UPI 617745480129)', true],
+    ['Paid to XXXXXXXXqwer, 9000000000@okbank (UPI 617745480129)', true],
+    ['Paid to Gupta Kirana Store (UPI 617745480129)', false],
+    ['Paid to Sharma And Sons (UPI 617745480129)', false],
+    ['Paid to Ravi Sharma, paytmqr2810@paytm (UPI 617745480129)', false],
+    ['Paid to ZUDIO (UPI 617745480129)', false],
+    ['SALARY SHARMA', false],
+  ])('%s', (description, expected) => {
+    expect(isPerson(description)).toBe(expected);
+  });
+
+  test('one person has the same key in a bank and in an app', () => {
+    expect(payeeKey('UPI/DR/617745480129/ASHA  SHARMA/HDFC/575/UPI')).toBe(
+      payeeKey('Paid to Asha Sharma (UPI 999945480129)')
+    );
+  });
+
+  test('two hidden names with different UPI ids stay apart', () => {
+    expect(payeeKey('Paid to XXXXXXXXjain, one@okbank (UPI 617745480129)')).not.toBe(
+      payeeKey('Paid to XXXXXXXXjain, two@okbank (UPI 617745480128)')
+    );
   });
 });

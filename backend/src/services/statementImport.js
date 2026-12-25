@@ -1,7 +1,7 @@
 const prisma = require('../prisma');
 const { HttpError } = require('../errors');
 const { readStatementFile } = require('./statementFile');
-const { categoriseAll } = require('./categoriser');
+const { categoriseForUser } = require('./userCategories');
 
 const CHUNK_SIZE = 1000;
 const MAX_ERRORS_SHOWN = 100;
@@ -65,7 +65,7 @@ async function importStatement(userId, buffer, password) {
     if (!unique.has(row.fingerprint)) unique.set(row.fingerprint, row);
   }
   const newRows = await dropRowsAlreadySaved(userId, [...unique.values()]);
-  const categories = await categoriseAll(newRows);
+  const categories = await categoriseForUser(userId, newRows);
   const data = newRows.map(({ reference, ...row }, index) => ({
     ...row,
     ...categories[index],

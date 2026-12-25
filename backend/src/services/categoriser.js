@@ -1,6 +1,6 @@
 const { categorise } = require('./keywordRules');
 const { predictCategories } = require('./mlClient');
-const { paymentText } = require('./paymentText');
+const { paymentText, isPerson } = require('./payee');
 
 // Here a keyword knows more than the model. The model has never seen a Cash
 // example, and it does not know if money came in or went out.
@@ -33,6 +33,9 @@ function decide(item, prediction) {
   // The model is not sure (or not there), but a known keyword was found.
   if (rule.keyword) return fromRule(rule.category);
 
+  // A payment to or from a person is a transfer, until the user says more.
+  if (item.isPerson) return fromRule('Transfers');
+
   // Nobody is sure: save the best guess and ask the user.
   return {
     category: possible ? prediction.category : 'Other',
@@ -52,7 +55,11 @@ function decide(item, prediction) {
  */
 async function categoriseAll(transactions) {
   if (transactions.length === 0) return [];
-  const items = transactions.map(({ description, type }) => ({ text: paymentText(description), type }));
+  const items = transactions.map(({ description, type }) => ({
+    text: paymentText(description),
+    type,
+    isPerson: isPerson(description),
+  }));
   // The same shop appears many times in a statement. Ask once per text.
   const texts = [...new Set(items.map((item) => item.text))];
   const predictions = await predictCategories(texts);

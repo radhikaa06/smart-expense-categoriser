@@ -23,7 +23,9 @@ from a PDF are checked against its balance column before anything is saved. Rows
 number, and uploading the same file twice adds nothing.
 
 **Categorise.** A text classifier and a set of keyword rules choose one of 11 categories.
-Uncertain rows go to a review list, where one click confirms or corrects them.
+Uncertain rows go to a review list, where one click confirms or corrects them. The choice is
+remembered for that shop or person, also in later uploads. Payments to people are saved as
+transfers.
 
 **Plan.** Set a limit for the month and for single categories, with messages at 50%, 80%
 and 100%. Add savings goals and recurring payments, and the app estimates how much is safe
@@ -161,7 +163,8 @@ Open http://localhost:5173, create an account and upload
 
 The app accepts `.pdf`, `.xlsx` and `.csv` files and finds the table in them. It needs these
 columns; `Reference No` is optional, and account details above the table are ignored. Statements
-with one amount column and a debit/credit type, as in PhonePe and BHIM, also work. Common bank names such as `Transaction Date`, `Narration` and `Debit (INR)` also work.
+with one amount column and a debit/credit type, as in PhonePe and BHIM, also work. The Google Pay and Paytm layouts are built and tested with
+made-up files only. Common bank names such as `Transaction Date`, `Narration` and `Debit (INR)` also work.
 
 | Date | Description | Reference No | Debit | Credit |
 |---|---|---|--:|--:|
@@ -182,7 +185,7 @@ cd backend && npm test
 cd ml-service; .venv\Scripts\python -m pytest
 ```
 
-111 backend tests and 11 ML service tests run on every push. They cover imports,
+128 backend tests and 11 ML service tests run on every push. They cover imports,
 calculations, access control between users and the fallback to keyword rules. The frontend
 has no automated tests yet.
 

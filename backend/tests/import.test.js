@@ -331,6 +331,41 @@ describe('statements from UPI apps', () => {
     ]);
   });
 
+  const people = ['SAMPLE TEA STALL', 'SAMPLE KIRANA STORE', 'SAMPLE FRIEND'];
+  const expected = (dates, rupees, upi) =>
+    dates.map((date, i) => ({
+      date,
+      type: i === 3 ? 'CREDIT' : 'DEBIT',
+      amountPaise: (rupees + i) * 100,
+      description: `${i === 3 ? 'Received from' : 'Paid to'} ${people[i % 3]} (UPI ${upi}0${i})`,
+    }));
+
+  test('reads a PDF in the Google Pay layout', async () => {
+    const { rows, errors } = await read('google-pay.pdf');
+    const dates = [20, 19, 18, 17, 16, 15, 14, 13].map((day) => `2026-12-${day}`);
+    expect(errors).toEqual([]);
+    expect(rows).toHaveLength(8);
+    expect(rows).toMatchObject(expected(dates, 1200, '6355000000'));
+  });
+
+  test('reads a PDF in the Paytm layout and finds the missing year', async () => {
+    const { rows, errors } = await read('paytm.pdf');
+    const dates = ['2027-01-02', ...[31, 30, 29, 28, 27, 26, 25].map((day) => `2026-12-${day}`)];
+    expect(errors).toEqual([]);
+    expect(rows).toHaveLength(8);
+    expect(rows).toMatchObject(expected(dates, 80, '6356000000'));
+  });
+
+  test('reads the columns of a Paytm Excel export', () => {
+    const { rows } = parseStatement(
+      'Date,Time,Transaction Details,Your Account,Amount,UPI Ref No.\n24/12/2026,10:15:00,Paid to SAMPLE SHOP,Bank,-200.00,635600000001\n23/12/2026,10:15:00,Received from SAMPLE,Bank,+50,635600000002'
+    );
+    expect(rows).toMatchObject([
+      { type: 'DEBIT', amountPaise: 20000, description: 'Paid to SAMPLE SHOP (UPI 635600000001)' },
+      { type: 'CREDIT', amountPaise: 5000, description: 'Received from SAMPLE (UPI 635600000002)' },
+    ]);
+  });
+
   test('takes the direction from the text when there is no type column', () => {
     const { rows, errors } = parseStatement(
       'Date,Details,Amount\n24 Dec 2026,Paid to SAMPLE SHOP,Rs.50\n"Dec 23, 2026",Received from SAMPLE,₹75.50\n23 Dec 2026,tea,20'
@@ -355,6 +390,68 @@ describe('statements from UPI apps', () => {
   test('keeps a payment and its refund that share one UPI number', async () => {
     const both = `${HEADER}\n20/11/2026,UPI/DR/632400000001/SHOP/UPI,,90.00,\n21/11/2026,UPI/CR/632400000001/SHOP/UPI,,,90.00\n`;
     expect((await upload(tokenA, both)).body.imported).toBe(2);
+  });
+});
+
+describe('remembering the category of a name', () => {
+  const line = (day, id, name) => `${day}/03/2026,UPI/DR/6111000000${id}/${name}/SBIN/1/UPI,,50.00,`;
+  const list = async (token) =>
+    (
+      await request(app)
+        .get('/transactions?month=2026-03&sort=oldest')
+        .set('Authorization', `Bearer ${token}`)
+    ).body;
+  const choose = (row, category) =>
+    request(app)
+      .put(`/transactions/${row.id}`)
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({
+        date: row.date.slice(0, 10),
+        description: row.description,
+        amountPaise: row.amountPaise,
+        type: row.type,
+        category,
+      });
+
+  test('one correction changes the same name, now and in later uploads', async () => {
+    const file = [HEADER, line('01', '01', 'ASHA SHARMA'), line('02', '02', 'ASHA  SHARMA'), line('03', '03', 'RAVI KUMAR')].join('\n');
+    await upload(tokenA, file);
+    await upload(tokenB, file);
+    const before = await list(tokenA);
+    expect(before.map((row) => [row.category, row.needsReview])).toEqual([
+      ['Transfers', false],
+      ['Transfers', false],
+      ['Transfers', false],
+    ]);
+
+    const saved = await choose(before[0], 'Food');
+    expect(saved.body).toMatchObject({ category: 'Food', categorySource: 'USER', alsoChanged: 1 });
+
+    await upload(tokenA, [HEADER, line('04', '04', 'Asha Sharma')].join('\n'));
+    expect((await list(tokenA)).map((row) => row.category)).toEqual([
+      'Food',
+      'Food',
+      'Transfers',
+      'Food',
+    ]);
+    // Another user keeps their own categories.
+    expect((await list(tokenB)).map((row) => row.category)).toEqual([
+      'Transfers',
+      'Transfers',
+      'Transfers',
+    ]);
+  });
+
+  test('two different choices for one name change nothing else', async () => {
+    const rows = await list(tokenA);
+    const saved = await choose(rows[1], 'Health');
+    expect(saved.body.alsoChanged).toBe(0);
+    expect((await list(tokenA)).map((row) => row.category)).toEqual([
+      'Food',
+      'Health',
+      'Transfers',
+      'Food',
+    ]);
   });
 });
 

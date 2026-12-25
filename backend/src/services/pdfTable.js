@@ -1,6 +1,8 @@
 const { HttpError } = require('../errors');
 const {
   findColumns,
+  findPeriod,
+  addYear,
   missingColumns,
   parseDate,
   rupeesToPaise,
@@ -161,7 +163,7 @@ const COLUMN_RULES = {
 const isAmountText = (text) => rupeesToPaise(cleanAmount(text.replace(/^[+-]\s*/, ''))) !== null;
 
 // Splits one page into row starts (a date with amounts) and pieces of text.
-function readCells(lines, columns, ruleForAmounts) {
+function readCells({ lines, columns, period }, ruleForAmounts) {
   const starts = [];
   const texts = Object.fromEntries(TEXT_COLUMNS.map((name) => [name, []]));
   for (const { cells, height } of lines) {
@@ -173,7 +175,8 @@ function readCells(lines, columns, ruleForAmounts) {
       if (AMOUNT_COLUMNS.includes(name)) {
         if (isAmount) row[name] = cell.text;
       } else if (name === 'date') {
-        if (parseDate(cell.text)) Object.assign(row, { date: cell.text, y: cell.y, height });
+        const date = addYear(cell.text, period);
+        if (parseDate(date)) Object.assign(row, { date, y: cell.y, height });
       } else if (name === 'type' || name === 'status') {
         row[name] = cell.text;
       } else if (name && !/^(grand )?total$/i.test(cell.text)) {
@@ -247,8 +250,8 @@ function joinText(cells, edge) {
 }
 
 function readRows(pages, ruleForAmounts) {
-  const parsed = pages.map(({ lines, columns }) => {
-    const { starts, texts } = readCells(lines, columns, ruleForAmounts);
+  const parsed = pages.map((page) => {
+    const { starts, texts } = readCells(page, ruleForAmounts);
     return { starts, texts: TEXT_COLUMNS.map((name) => textForRows(starts, texts[name])) };
   });
   const edges = TEXT_COLUMNS.map((_, column) =>
@@ -334,15 +337,19 @@ async function readPdfTable(buffer, password) {
     const pages = [];
     let columns = null;
     let hasText = false;
+    let period = null;
     for (let number = 1; number <= pdf.numPages; number += 1) {
       let lines = await readLines(pdf, number);
       hasText ||= lines.length > 0;
       const header = findPdfHeader(lines);
+      period ??= findPeriod(
+        lines.map((line) => line.cells.map((cell) => cell.text).join(' ')).join('\n')
+      );
       if (header) {
         columns = header.columns;
         lines = lines.slice(header.end);
       }
-      if (columns) pages.push({ lines, columns });
+      if (columns) pages.push({ lines, columns, period });
     }
 
     if (!hasText) {
