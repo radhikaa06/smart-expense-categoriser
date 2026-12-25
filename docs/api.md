@@ -10,7 +10,7 @@ same paths start with `/api`.
 | POST | `/auth/login` | Get a token, valid for 1 day | No |
 | GET | `/transactions` | List transactions, see the filters below | Yes |
 | POST | `/transactions` | Add one transaction | Yes |
-| GET, PUT, DELETE | `/transactions/:id` | View, change or delete one | Yes |
+| GET, PUT, DELETE | `/transactions/:id` | View, change or delete one. A new category is copied to other payments with the same name; `alsoChanged` says how many | Yes |
 | POST | `/transactions/import` | Upload a PDF, Excel or CSV statement | Yes |
 | POST | `/transactions/convert` | Get a statement back as CSV, nothing is saved | Yes |
 | PUT | `/budgets` | Set a monthly limit for a category, or `Total` for the whole month | Yes |
