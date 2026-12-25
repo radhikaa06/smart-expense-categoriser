@@ -48,20 +48,50 @@ hand-written notes instead of bank narrations, few rows in some categories.
 | Naive Bayes | 64.8% | 59.5% |
 | Logistic Regression | 68.5% | 68.7% |
 | Linear SVM | 67.6% | 67.9% |
-| Linear SVM, calibrated (saved model) | 71.3% | 70.5% |
-| Whole app: saved model + rules | 75.0% | 73.7% |
+| Linear SVM, calibrated | 71.3% | 70.5% |
+| The same, trained with 184 synthetic rows (saved model) | 72.2% | 69.6% |
+| Whole app: saved model + rules | 76.9% | 75.2% |
 
 - **Why Linear SVM:** it had the best macro F1 in cross-validation on the train
   part (63.9%, Logistic Regression 63.4%). The two are very close. The choice
   was made on train, not on the test scores above.
 - **Calibration:** an SVM gives a distance, not a chance. Calibration turns it
   into a confidence.
-- **Confidence limit 0.35:** the lowest limit where at least 80% of the accepted
+- **Confidence limit 0.40:** the lowest limit where at least 80% of the accepted
   answers were right on train. On test the app filled in 73% of the rows by
-  itself and 87% of those were right. The rest go to "Needs review".
+  itself and 90% of those were right. The rest go to "Needs review".
 - **Common mistakes:** words never seen in training (medicine names go to
   Shopping, but with low confidence), and dishes sold by weight (sweets "half
   kg" go to Groceries).
+
+## Synthetic training rows
+
+Three computer-made UPI files (1,000, 500 and 248 rows) were cleaned with
+`ml-service/prepare_synthetic.py`. Only 184 rows are used:
+
+- **1,000 rows:** they contain only 161 different texts, so copies are dropped.
+- **500 rows:** the shop beside each payment is random ("Recharge paid to Food
+  Delivery"), so only 10 phrases such as "Recharge paid" are kept.
+- **248 rows:** there is no category and the notes are random (Zomato with
+  "Electricity bill"), so only 13 clear shop names are kept.
+
+The model and its settings stayed the same, only the rows were added. Each
+number is the average of 8 rounds of 5-fold cross-validation on the 432 notes.
+Synthetic rows are only learned from and never scored.
+
+| Trained with | Accuracy | Macro F1 |
+| ------------ | -------- | -------- |
+| Notes only | 59.0% | 59.6% |
+| Notes + synthetic rows | 61.1% | 61.1% |
+
+- **The gain is small.** On the 108 test notes the model alone gets one more
+  note right, and its macro F1 is about one point lower.
+- **Letter groups were rejected.** A model that reads groups of letters scored
+  higher on notes, but on real statements it put names of people under Food or
+  Groceries with high confidence.
+- **The test notes were seen several times** while these versions were compared,
+  so they are no longer a fully unseen exam. The choice was made with
+  cross-validation. New labelled rows are needed for a clean final score.
 
 How the app decides: a Cash or Income keyword wins first (the model has never
 seen Cash and does not know if money came in or went out), then the model if it

@@ -9,7 +9,8 @@ category, a confidence from 0 to 1, and `sure` (is the confidence high enough).
 | `expense_ml/data.py` | Reads the labelled CSV files |
 | `expense_ml/models.py` | The three models we compare |
 | `train.py` | Trains, compares, picks the confidence limit, saves the model |
-| `retrain.py` | Trains again with user corrections and compares on the same test |
+| `retrain.py` | Trains again with extra rows and compares old and new |
+| `prepare_synthetic.py` | Cleans three synthetic UPI files into extra training rows |
 | `app.py` | The FastAPI service |
 | `models/` | The saved model and its scores |
 
@@ -24,6 +25,15 @@ python -m venv .venv
 Tests: `.venv\Scripts\python -m pytest`
 
 Train again: `.venv\Scripts\python train.py ..\data\train.csv ..\data\test.csv models`
+
+## Retrain with synthetic rows
+
+The saved model was made with these two commands after `train.py`:
+
+```powershell
+.venv\Scripts\python prepare_synthetic.py <1000 rows.csv> <500 rows.csv> <248 rows.csv> ..\data\synthetic.csv
+.venv\Scripts\python retrain.py ..\data\train.csv ..\data\synthetic.csv ..\data\test.csv models models-new
+```
 
 ## Retrain with corrections
 
