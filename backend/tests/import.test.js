@@ -356,6 +356,40 @@ describe('statements from UPI apps', () => {
     expect(rows).toMatchObject(expected(dates, 80, '6356000000'));
   });
 
+  test('reads a CSV with the name, UPI ID and note in their own columns', () => {
+    const { rows, errors } = parseStatement(
+      [
+        'Transaction ID,Date,Time,Transaction Type,Name,UPI ID,Amount (INR),Note,Status',
+        'T1,2026-11-01,08:42:15,DEBIT,Sample Cafe,cafe@okbank,78.0,Breakfast,SUCCESS',
+        'T2,2026-11-01,09:42:15,DEBIT,Sample Cafe,cafe@okbank,78.0,Breakfast,SUCCESS',
+        'T3,2026-11-02,08:42:15,DEBIT,Sample Cafe,cafe@okbank,50.0,,FAILED',
+      ].join('\n')
+    );
+    expect(errors).toEqual([]);
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toMatchObject({
+      date: '2026-11-01',
+      type: 'DEBIT',
+      amountPaise: 7800,
+      description: 'Paid to Sample Cafe, cafe@okbank, note: Breakfast',
+    });
+    // Two equal payments on one day are kept, because their ids differ.
+    expect(rows[0].fingerprint).not.toBe(rows[1].fingerprint);
+  });
+
+  test('reads a CSV with Paid and Received and a UPI number', () => {
+    const { rows } = parseStatement(
+      'Date,Transaction_Type,Counterparty_Name,UPI_ID,UPI_Transaction_ID,Amount,Status\n2026-11-03,Received,Sample Friend,friend@okbank,630739104852,1500.0,Completed'
+    );
+    expect(rows).toMatchObject([
+      {
+        type: 'CREDIT',
+        amountPaise: 150000,
+        description: 'Received from Sample Friend, friend@okbank (UPI 630739104852)',
+      },
+    ]);
+  });
+
   test('reads the columns of a Paytm Excel export', () => {
     const { rows } = parseStatement(
       'Date,Time,Transaction Details,Your Account,Amount,UPI Ref No.\n24/12/2026,10:15:00,Paid to SAMPLE SHOP,Bank,-200.00,635600000001\n23/12/2026,10:15:00,Received from SAMPLE,Bank,+50,635600000002'

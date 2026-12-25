@@ -1,6 +1,6 @@
-const { categorise } = require('./keywordRules');
+const { categorise, shopCategory } = require('./keywordRules');
 const { predictCategories } = require('./mlClient');
-const { paymentText, isPerson } = require('./payee');
+const { readPayee, paymentText, isPerson } = require('./payee');
 
 // Here a keyword knows more than the model. The model has never seen a Cash
 // example, and it does not know if money came in or went out.
@@ -17,6 +17,9 @@ const fromRule = (category) => ({
 function decide(item, prediction) {
   const rule = categorise(item.text, item.type);
   if (rule.keyword && RULE_FIRST.includes(rule.category)) return fromRule(rule.category);
+
+  // "HP Petrol Pump" says what it sells. The model can be misled by other words.
+  if (item.shopCategory) return fromRule(item.shopCategory);
 
   // Money going out cannot be income, whatever the model says.
   const possible = prediction && !(item.type === 'DEBIT' && prediction.category === 'Income');
@@ -59,6 +62,7 @@ async function categoriseAll(transactions) {
     text: paymentText(description),
     type,
     isPerson: isPerson(description),
+    shopCategory: type === 'DEBIT' ? shopCategory(readPayee(description)?.name ?? '') : null,
   }));
   // The same shop appears many times in a statement. Ask once per text.
   const texts = [...new Set(items.map((item) => item.text))];

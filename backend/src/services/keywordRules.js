@@ -117,6 +117,37 @@ function categorise(description, type) {
   return { category: 'Other', keyword: null };
 }
 
+// Words in the name of a shop that say what it sells. The order matters:
+// "Medical & General Store" is Health and "Metro Mart" is Groceries.
+const SHOP_TYPES = [
+  {
+    category: 'Health',
+    words: ['medical', 'medicals', 'medicos', 'pharmacy', 'pharma', 'chemist', 'chemists', 'hospital', 'clinic'],
+  },
+  {
+    category: 'Transport',
+    words: ['petrol', 'petroleum', 'fuel', 'filling station', 'taxi', 'cabs', 'metro rail'],
+  },
+  {
+    category: 'Food',
+    words: ['cafe', 'restaurant', 'dhaba', 'canteen', 'bakery', 'bakers', 'pizza', 'burger', 'chai', 'tea stall', 'juice'],
+  },
+  {
+    category: 'Shopping',
+    words: ['stationers', 'stationery', 'book house', 'book store', 'books', 'clothing', 'garments', 'footwear', 'shoes', 'boutique'],
+  },
+  {
+    category: 'Groceries',
+    words: ['grocery', 'groceries', 'kirana', 'supermarket', 'supermart', 'mart', 'fruits', 'vegetables'],
+  },
+];
+
+// Picks a category from the name of a shop, or returns null.
+function shopCategory(name) {
+  const text = normalise(name);
+  return SHOP_TYPES.find(({ words }) => words.some((word) => text.includes(` ${word} `)))?.category ?? null;
+}
+
 const KEYWORDS = RULES.flatMap((rule) => rule.keywords);
 
-module.exports = { CATEGORIES, KEYWORDS, categorise };
+module.exports = { CATEGORIES, KEYWORDS, categorise, shopCategory };

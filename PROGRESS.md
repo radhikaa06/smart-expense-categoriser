@@ -111,7 +111,7 @@ waiting for the label check.
 - Limits: names of people and unknown shops go to the review list. Google Pay
   and Paytm files are not tested.
 
-## Names, Google Pay and Paytm: built 2026-12-25, not live yet
+## Names, Google Pay and Paytm: live since 2026-12-25
 - Branch: remember-payees. 128 Jest tests passing. No database change.
 - Payments to people become Transfers. The app decides this from a list of
   surnames, business words and the UPI id, so it can be wrong for a shop that
@@ -121,6 +121,16 @@ waiting for the label check.
   one name switch this off for that name.
 - Rows to review in the three real files: from 334 to 149 of 376.
 - Google Pay and Paytm: made-up files only, no real statement tested yet.
+
+## Name, UPI ID and note columns: built 2026-12-25
+- Branch: gpay-csv. 139 Jest tests passing.
+- A CSV can have the name, UPI ID and note in their own columns.
+- A shop type in the name (petrol pump, medical, kirana) decides before the model.
+- Tried with three sample Google Pay files (36, 30 and 21 rows). All rows and
+  totals are right. They are not real exports, so a real Google Pay statement
+  is still not tested.
+- Known mistakes: Amazon Pay India becomes Entertainment, and Blinkit with the
+  note "Grocery delivery" becomes Food.
 
 Notes:
 - Prisma is pinned to 6.19.3 (simpler setup for a CommonJS project).

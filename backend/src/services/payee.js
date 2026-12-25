@@ -50,8 +50,10 @@ function readPayee(description) {
     const note = (bank[2] ?? '').trim();
     return { name: bank[1].trim(), id: '', note: EMPTY_NOTE.test(note) ? '' : note };
   }
-  const app = /^(?:Paid to|Received from) (.+?)(?:, (\S+)@\S+)?(?: \((?:UPI|ID) \w+\))?$/i.exec(description);
-  return app && { name: app[1], id: app[2] ?? '', note: '' };
+  const app = /^(?:Paid to|Received from) (.+?)(?:, (\S+)@\S+)?(?: \((?:UPI|ID) \w+\))?(?:, note: (.*))?$/i.exec(description);
+  if (!app) return null;
+  const [, name, id = '', note = ''] = app;
+  return { name, id, note: EMPTY_NOTE.test(note) ? '' : note };
 }
 
 /**
@@ -91,4 +93,4 @@ function isPerson(description) {
   return (words.length > 1 && SURNAMES.includes(last)) || PHONE_ID.test(payee.id);
 }
 
-module.exports = { paymentText, payeeKey, isPerson };
+module.exports = { readPayee, paymentText, payeeKey, isPerson };

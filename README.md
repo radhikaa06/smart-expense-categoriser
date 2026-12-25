@@ -163,7 +163,8 @@ Open http://localhost:5173, create an account and upload
 
 The app accepts `.pdf`, `.xlsx` and `.csv` files and finds the table in them. It needs these
 columns; `Reference No` is optional, and account details above the table are ignored. Statements
-with one amount column and a debit/credit type, as in PhonePe and BHIM, also work. The Google Pay and Paytm layouts are built and tested with
+with one amount column and a debit/credit type, as in PhonePe and BHIM, also work. The name, UPI ID
+and note can be in their own columns. The Google Pay and Paytm layouts are built and tested with
 made-up files only. Common bank names such as `Transaction Date`, `Narration` and `Debit (INR)` also work.
 
 | Date | Description | Reference No | Debit | Credit |
@@ -185,7 +186,7 @@ cd backend && npm test
 cd ml-service; .venv\Scripts\python -m pytest
 ```
 
-128 backend tests and 11 ML service tests run on every push. They cover imports,
+139 backend tests and 11 ML service tests run on every push. They cover imports,
 calculations, access control between users and the fallback to keyword rules. The frontend
 has no automated tests yet.
 

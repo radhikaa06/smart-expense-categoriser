@@ -11,15 +11,19 @@ const COLUMN_NAMES = {
   reference: [
     'reference no', 'cheque reference no', 'reference number', 'ref no',
     'chq ref no', 'ref no cheque no', 'cheque no', 'payment id reference number',
-    'utr', 'utr no', 'upi ref no',
+    'utr', 'utr no', 'upi ref no', 'upi transaction id', 'transaction id',
   ],
   debit: ['debit', 'debit amount', 'withdrawal', 'withdrawals', 'withdrawal amount', 'withdrawal amt'],
   credit: ['credit', 'credit amount', 'deposit', 'deposits', 'deposit amount', 'deposit amt'],
-  // Paytm splits the date and the time, UPI apps use one amount column and write the direction beside it.
+  // UPI apps use one amount column and write the direction beside it.
   amount: ['amount', 'amount in rs', 'amount in inr', 'transaction amount'],
   type: ['type', 'dr cr', 'cr dr', 'debit credit', 'transaction type'],
   sender: ['sender', 'payer', 'from'],
   receiver: ['receiver', 'payee', 'to'],
+  // Some files give the other person or shop a column of its own.
+  name: ['counterparty name', 'counterparty', 'payee name', 'merchant name', 'name'],
+  upiId: ['upi id', 'vpa', 'upi address'],
+  note: ['note', 'notes', 'message'],
   status: ['status', 'transaction status', 'payment status'],
   balance: ['balance', 'closing balance', 'running balance', 'available balance', 'balance amount'],
 };
@@ -114,7 +118,8 @@ function missingColumns(columns) {
   const has = (name) => columns[name] !== undefined;
   const missing = [];
   if (!has('date')) missing.push('date');
-  if (!has('description') && !(has('sender') && has('receiver'))) missing.push('description');
+  const hasParty = has('name') || (has('sender') && has('receiver'));
+  if (!has('description') && !hasParty) missing.push('description');
   if (!has('amount')) missing.push(...['debit', 'credit'].filter((name) => !has(name)));
   return missing;
 }

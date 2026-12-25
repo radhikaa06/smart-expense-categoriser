@@ -172,10 +172,28 @@ describe('text used to choose a category', () => {
     ['Paid to SAMPLE STORE, store.1@okbank (UPI 617745480129)', 'SAMPLE STORE'],
     ['Received from SAMPLE NAME (UPI 617745480129)', 'SAMPLE NAME'],
     ['Paid to XXXXXXXXpto, zepto.payu@okbank (UPI 617745480129)', 'zepto payu'],
+    ['Paid to SAMPLE NAME, a.b@okbank (UPI 617745480129), note: Lunch', 'SAMPLE NAME Lunch'],
+    ['Paid to SAMPLE NAME, note: UPI', 'SAMPLE NAME'],
     ['UPI/DR/SAMPLE KIRANA STORE/groceries', 'UPI/DR/SAMPLE KIRANA STORE/groceries'],
     ['ATM CASH WITHDRAWAL', 'ATM CASH WITHDRAWAL'],
   ])('%s', (description, text) => {
     expect(paymentText(description)).toBe(text);
+  });
+});
+
+describe('type of shop in the name', () => {
+  const { shopCategory } = require('../src/services/keywordRules');
+
+  test.each([
+    ['Sample Petrol Pump', 'Transport'],
+    ['City Medical & General Store', 'Health'],
+    ['Sample Metro Mart', 'Groceries'],
+    ['Sample Stationers', 'Shopping'],
+    ['Sample Cafe', 'Food'],
+    ['Smart Solutions', null],
+    ['', null],
+  ])('%s', (name, expected) => {
+    expect(shopCategory(name)).toBe(expected);
   });
 });
 

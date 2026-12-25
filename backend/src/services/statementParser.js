@@ -56,11 +56,18 @@ function tidyUpiText(text) {
 // BHIM writes "name@bank(Full Name)" for both sides. The other person is the
 // receiver when money went out and the sender when it came in.
 function describeParty(cells, direction) {
+  const upi = /^\d{12}$/.test(cells.reference) ? ` (UPI ${cells.reference})` : '';
+  const start = direction === 'debit' ? 'Paid to' : 'Received from';
+  if (cells.name) {
+    const id = cells.upiId.includes('@') ? `, ${cells.upiId}` : '';
+    const note = cells.note ? `, note: ${cells.note}` : '';
+    return `${start} ${cells.name}${id}${upi}${note}`;
+  }
+
   const party = direction === 'debit' ? cells.receiver : cells.sender;
   const match = /^([^\s(]+)\s*\((.+)\)$/.exec(party);
   const name = match ? `${match[2]}, ${match[1]}` : party;
-  const upi = /^\d{12}$/.test(cells.reference) ? ` (UPI ${cells.reference})` : '';
-  return `${direction === 'debit' ? 'Paid to' : 'Received from'} ${name}${upi}`;
+  return `${start} ${name}${upi}`;
 }
 
 // Paytm's Excel file has the UPI number in its own column.
