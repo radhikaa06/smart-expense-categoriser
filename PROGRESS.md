@@ -132,6 +132,12 @@ waiting for the label check.
 - Known mistakes: Amazon Pay India becomes Entertainment, and Blinkit with the
   note "Grocery delivery" becomes Food.
 
+## Analytics pie chart and phone heading: built 2026-12-25
+- Branch: analytics-pie. Frontend only.
+- Card titles next to buttons no longer shrink to one letter per line on phones.
+- The pie chart shows the share of each category. A category keeps its colour in
+  every period. Cash and Other share one grey slice.
+
 Notes:
 - Prisma is pinned to 6.19.3 (simpler setup for a CommonJS project).
   `npm audit --omit=dev` reported 4 high issues in Prisma's config tooling.

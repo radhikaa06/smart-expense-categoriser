@@ -16,6 +16,14 @@
   --income: #059669;
   --expense: #6a4ce2;
   --savings: #d98200;
+  --slice-1: #257de0;
+  --slice-2: #f47230;
+  --slice-3: #00b894;
+  --slice-4: #f2a600;
+  --slice-5: #ee7fac;
+  --slice-6: #008a17;
+  --slice-7: #6a4ce2;
+  --slice-8: #ec4647;
   --quiet-bar: #b9c1bd;
   --track: #e9ece7;
   --income-text: #047857;
@@ -53,6 +61,14 @@
   --income: #10a37a;
   --expense: #9887ef;
   --savings: #d28e05;
+  --slice-1: #338ced;
+  --slice-2: #e76624;
+  --slice-3: #00a888;
+  --slice-4: #d28e05;
+  --slice-5: #e24d8b;
+  --slice-6: #0aac23;
+  --slice-7: #9887ef;
+  --slice-8: #eb6263;
   --quiet-bar: #4b5752;
   --track: #27312d;
   --income-text: #4fd8a5;
@@ -205,6 +221,8 @@ label > .hidden { margin: 0; }
 .stack > .card + .card, .card-grid > .card, .grid > .card { margin-top: 0; }
 .card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 16px; min-height: 34px; }
 .card-head h2 { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+/* Without a base width the buttons squeeze the title to one letter per line. */
+.card-head:has(.segmented) h2 { flex-basis: 10em; }
 .card-head > a { font-size: 0.87rem; }
 .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap); }
 .span-4 { grid-column: span 4; }
@@ -358,6 +376,14 @@ th:first-child, td:first-child { text-align: left; padding-left: 0; }
 tbody tr:last-child td { border: 0; }
 .table-scroll { overflow-x: auto; margin-bottom: 10px; }
 
+.pie { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+.pie-chart { flex: 1 1 230px; min-width: 0; height: 270px; font-size: 0.85rem; }
+.pie-chart :focus { outline: none; }
+.pie-chart text { fill: var(--text); font-weight: 600; }
+.pie-legend { flex: 1 1 190px; display: grid; gap: 10px; font-size: 0.9rem; }
+.pie-legend li { display: flex; align-items: center; gap: 10px; }
+.pie-legend i { flex: none; width: 11px; height: 11px; border-radius: 3px; }
+.pie-legend b { margin-left: auto; }
 .category-bars { display: grid; gap: 15px; }
 .category-bars li { display: flex; gap: 13px; }
 .category-bars li > div { flex: 1; min-width: 0; }
@@ -526,6 +552,8 @@ form.card > button { justify-self: start; }
   .filters select { width: 100%; }
   .filters > select, .sort { flex: 1 1 100%; }
   .card-head .segmented, .card > .segmented { overflow-x: auto; }
+  .card-head .segmented { display: flex; flex: 1 1 100%; }
+  .card-head .segmented button { flex: 1; padding: 0 4px; }
   .card > .segmented { display: flex; }
   .card > .segmented button { flex: 1; padding: 0 8px; }
   .list-card { padding: 2px 0; }

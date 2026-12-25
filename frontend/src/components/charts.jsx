@@ -5,6 +5,8 @@ import {
   BarChart,
   CartesianGrid,
   Legend,
+  Pie,
+  PieChart,
   ReferenceLine,
   ResponsiveContainer,
   Tooltip,
@@ -107,6 +109,102 @@ export function MoneyChart({ data, lines, label, title = label, summary }) {
   );
 }
 
+// Each category keeps its colour in every period. The slices follow this order
+// too, so that colours next to each other are easy to tell apart. More than
+// eight colours are hard to read, so the rest become one grey slice.
+const PIE_CATEGORIES = [
+  'Food', 'Transfers', 'Groceries', 'Bills & Recharge',
+  'Shopping', 'Transport', 'Entertainment', 'Health',
+];
+const LABEL_FROM_PERCENT = 6;
+
+const percentText = (percent) => `${percent < 1 ? 'under 1' : percent}%`;
+
+function PieTooltip({ active, payload }) {
+  if (!active || !payload?.length) return null;
+  const { category, spentPaise, percent } = payload[0].payload;
+  return (
+    <div className="chart-tooltip">
+      <strong>{category}</strong>
+      <span>
+        {percentText(percent)}
+        <b>{formatPaise(spentPaise)}</b>
+      </span>
+    </div>
+  );
+}
+
+// Shows how all spending is divided between the categories.
+export function CategoryPie({ items }) {
+  if (items.length === 0) return <p className="muted">No money went out in this period.</p>;
+  const total = items.reduce((sum, item) => sum + item.spentPaise, 0);
+  const slices = PIE_CATEGORIES.map((name, index) => ({
+    ...items.find(({ category }) => category === name),
+    fill: `var(--slice-${index + 1})`,
+  })).filter(({ spentPaise }) => spentPaise > 0);
+
+  const rest = items.filter(({ category }) => !PIE_CATEGORIES.includes(category));
+  if (rest.length > 0) {
+    const spentPaise = rest.reduce((sum, item) => sum + item.spentPaise, 0);
+    slices.push({
+      category: rest.map(({ category }) => category).join(' and '),
+      spentPaise,
+      percent: Math.round((spentPaise / total) * 100),
+      fill: 'var(--quiet-bar)',
+    });
+  }
+
+  return (
+    <div className="pie">
+      <div className="pie-chart" role="img" aria-label="Share of spending per category. The list next to it has the numbers.">
+        <ResponsiveContainer width="100%" height="100%">
+          <PieChart>
+            <Pie
+              data={slices}
+              dataKey="spentPaise"
+              nameKey="category"
+              outerRadius="76%"
+              startAngle={90}
+              endAngle={-270}
+              stroke="var(--surface)"
+              strokeWidth={2}
+              labelLine={false}
+              label={({ cx, cy, midAngle, outerRadius, payload }) => {
+                // Small slices have no room for a number.
+                if (payload.percent < LABEL_FROM_PERCENT) return null;
+                const angle = (-midAngle * Math.PI) / 180;
+                const distance = outerRadius + 18;
+                return (
+                  <text
+                    x={cx + distance * Math.cos(angle)}
+                    y={cy + distance * Math.sin(angle)}
+                    textAnchor="middle"
+                    dominantBaseline="central"
+                  >
+                    {payload.percent}%
+                  </text>
+                );
+              }}
+              isAnimationActive={animate}
+              animationDuration={500}
+            />
+            <Tooltip content={<PieTooltip />} />
+          </PieChart>
+        </ResponsiveContainer>
+      </div>
+      <ul className="pie-legend">
+        {slices.map(({ category, percent, fill }) => (
+          <li key={category}>
+            <i style={{ background: fill }} />
+            <span>{category}</span>
+            <b>{percentText(percent)}</b>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 // Horizontal bars, longest first. One colour, because the length shows the
 // amount and the name beside each bar says which category it is.
 export function CategoryBars({ items }) {
@@ -127,7 +225,7 @@ export function CategoryBars({ items }) {
             </div>
             <p className="muted small-text">
               <span>{plural(count, 'transaction')}</span>
-              <span>{percent < 1 ? 'under 1' : percent}%</span>
+              <span>{percentText(percent)}</span>
             </p>
           </div>
         </li>

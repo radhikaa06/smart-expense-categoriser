@@ -1,6 +1,6 @@
 import { ChartColumn } from 'lucide-react';
 import { useState } from 'react';
-import { CategoryBars, EXPENSE, INCOME, MoneyChart, SAVINGS } from '../components/charts.jsx';
+import { CategoryBars, CategoryPie, EXPENSE, INCOME, MoneyChart, SAVINGS } from '../components/charts.jsx';
 import Segmented from '../components/Segmented.jsx';
 import { EmptyState, ErrorState, Loading } from '../components/States.jsx';
 import { addDays, formatDate, formatDay, formatLongDay, formatRupees, formatShortMonth, plural, today } from '../format.js';
@@ -131,13 +131,13 @@ function Report({ data, refreshing }) {
           <MoneyChart data={data.monthly} lines={[SAVINGS]} label={UNITS.monthly.label} summary="Income minus expenses per month" />
         </section>
 
-        <section className="card span-6">
-          <div className="card-head">
-            <h2>Spending by category</h2>
-          </div>
-          <CategoryBars items={data.categories} />
-        </section>
         <div className="span-6 stack">
+          <section className="card">
+            <div className="card-head">
+              <h2>Where your money went</h2>
+            </div>
+            <CategoryPie items={data.categories} />
+          </section>
           <section className="card">
             <div className="card-head">
               <h2>Highest spending days</h2>
@@ -174,6 +174,12 @@ function Report({ data, refreshing }) {
             </section>
           )}
         </div>
+        <section className="card span-6">
+          <div className="card-head">
+            <h2>Spending by category</h2>
+          </div>
+          <CategoryBars items={data.categories} />
+        </section>
 
         <section className="card span-12">
           <div className="card-head">
