@@ -5,6 +5,7 @@ const requireAuth = require('../middleware/auth');
 const { transactionSchema, transactionQuerySchema, idSchema } = require('../schemas');
 const { findOwnTransaction } = require('../services/transactionAccess');
 const { importStatement } = require('../services/statementImport');
+const { readStatementFile, toCsv } = require('../services/statementFile');
 const { categoriseAll } = require('../services/categoriser');
 const { HttpError } = require('../errors');
 const { monthRange } = require('../month');
@@ -20,16 +21,27 @@ const upload = multer({
 // Every route below needs a valid token.
 router.use(requireAuth);
 
-router.post('/import', upload.single('file'), async (req, res) => {
+function checkFile(req) {
   if (!req.file) {
-    throw new HttpError(400, 'Upload one CSV file in the "file" field');
+    throw new HttpError(400, 'Upload one statement in the "file" field');
   }
-  if (!/\.csv$/i.test(req.file.originalname)) {
-    throw new HttpError(400, 'Only .csv files are accepted');
+  if (!/\.(csv|txt|xls|xlsx|pdf)$/i.test(req.file.originalname)) {
+    throw new HttpError(400, 'Only PDF, Excel and CSV statements are accepted');
   }
+}
 
-  const summary = await importStatement(req.userId, req.file.buffer.toString('utf8'));
+// The password is used to open the PDF and is not saved or logged.
+router.post('/import', upload.single('file'), async (req, res) => {
+  checkFile(req);
+  const summary = await importStatement(req.userId, req.file.buffer, req.body?.password);
   res.json(summary);
+});
+
+// Gives the statement back in the app's CSV format, without saving anything.
+router.post('/convert', upload.single('file'), async (req, res) => {
+  checkFile(req);
+  const { rows, errors } = await readStatementFile(req.file.buffer, req.body?.password);
+  res.json({ csv: toCsv(rows), rows: rows.length, failed: errors.length });
 });
 
 // Loads the transaction named in the URL, or answers 404.

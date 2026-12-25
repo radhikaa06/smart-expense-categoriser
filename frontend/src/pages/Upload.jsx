@@ -1,4 +1,4 @@
-import { CloudUpload, FileCheck } from 'lucide-react';
+import { CloudUpload, Download, FileCheck } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api.js';
@@ -7,6 +7,16 @@ import { FormError } from '../components/States.jsx';
 
 const MAX_BYTES = 4 * 1024 * 1024;
 
+function saveFile(name, text) {
+  // The mark at the start tells Excel that the text is UTF-8.
+  const url = URL.createObjectURL(new Blob([`\uFEFF${text}`], { type: 'text/csv' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
 export default function Upload() {
   const { setMonth } = useApp();
   const [file, setFile] = useState(null);
@@ -14,37 +24,56 @@ export default function Upload() {
   const [error, setError] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const [needsPassword, setNeedsPassword] = useState(false);
+  const [password, setPassword] = useState('');
 
   function choose(event) {
     setFile(event.target.files[0] ?? null);
     setResult(null);
     setError(null);
+    setNeedsPassword(false);
+    setPassword('');
   }
 
-  async function submit(event) {
-    event.preventDefault();
+  // Used by both buttons: checks the size, sends the file and shows any error.
+  async function send(path) {
     if (file.size > MAX_BYTES) {
       setError('This file is larger than 4 MB. Download a shorter period and try again.');
-      return;
+      return null;
     }
 
     setUploading(true);
     setError(null);
-    setResult(null);
     const body = new FormData();
+    if (password) body.append('password', password);
     body.append('file', file);
     try {
-      const summary = await api.post('/transactions/import', body);
-      setResult(summary);
-      if (summary.imported > 0) {
-        // Show the newest month of the new data on the other pages.
-        const [newest] = await api.get('/reports/months');
-        setMonth(newest);
-      }
+      return await api.post(path, body);
     } catch (failure) {
+      if (failure.code === 'PDF_PASSWORD') setNeedsPassword(true);
       setError(failure.message);
+      return null;
+    } finally {
+      setUploading(false);
     }
-    setUploading(false);
+  }
+
+  async function submit(event) {
+    event.preventDefault();
+    setResult(null);
+    const summary = await send('/transactions/import');
+    if (!summary) return;
+    setResult(summary);
+    if (summary.imported > 0) {
+      // Show the newest month of the new data on the other pages.
+      const [newest] = await api.get('/reports/months').catch(() => []);
+      if (newest) setMonth(newest);
+    }
+  }
+
+  async function downloadCsv() {
+    const converted = await send('/transactions/convert');
+    if (converted) saveFile(`${file.name.replace(/\.[^.]+$/, '')}-converted.csv`, converted.csv);
   }
 
   return (
@@ -69,18 +98,40 @@ export default function Upload() {
           <span className="drop-title">
             {file ? file.name : 'Choose your bank statement, or drop it here'}
           </span>
-          <span className="muted">{file ? 'Click to choose another file' : '.csv, up to 4 MB'}</span>
-          <input type="file" accept=".csv,text/csv" onChange={choose} />
+          <span className="muted">{file ? 'Click to choose another file' : 'PDF, Excel or CSV from your bank, up to 4 MB'}</span>
+          <input type="file" accept=".pdf,.xlsx,.xls,.csv,.txt" onChange={choose} />
         </label>
         <p className="muted">
-          The table needs a <strong>Date</strong>, <strong>Description</strong> (or Narration),{' '}
-          <strong>Debit</strong> and <strong>Credit</strong> column. Account details above the
-          table are ignored. You can upload the same file again; repeated transactions are skipped.
+          Upload the original file from your bank; the app finds the transaction table itself. It
+          needs a date, description, debit and credit column. Repeated transactions are skipped.
         </p>
+        {needsPassword && (
+          <label>
+            PDF password
+            <input
+              type="password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              autoComplete="off"
+              autoFocus
+            />
+            <span className="muted">Used once to open this file. It is not saved.</span>
+          </label>
+        )}
         <FormError message={error} />
-        <button type="submit" disabled={!file || uploading}>
-          {uploading ? 'Uploading…' : 'Upload statement'}
-        </button>
+        <div className="upload-actions">
+          <button type="submit" disabled={!file || uploading}>
+            {uploading ? 'Reading the file…' : 'Upload statement'}
+          </button>
+          <button
+            type="button"
+            className="secondary"
+            onClick={downloadCsv}
+            disabled={!file || uploading}
+          >
+            <Download aria-hidden="true" /> Only convert to CSV
+          </button>
+        </div>
       </form>
 
       {result && (

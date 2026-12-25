@@ -5,6 +5,7 @@ const request = require('supertest');
 const app = require('../src/app');
 const prisma = require('../src/prisma');
 const { rupeesToPaise, parseDate, parseStatement } = require('../src/services/statementParser');
+const { readStatementFile, toCsv } = require('../src/services/statementFile');
 
 const sampleFile = fs.readFileSync(
   path.join(__dirname, '../../sample-data/sample-statement.csv')
@@ -181,6 +182,110 @@ describe('POST /transactions/import', () => {
       .post('/transactions/import')
       .attach('file', sampleFile, 'statement.csv');
     expect(response.status).toBe(401);
+  });
+});
+
+describe('original PDF and Excel statements', () => {
+  const fixture = (name) => fs.readFileSync(path.join(__dirname, 'fixtures', name));
+  const read = (name, password) => readStatementFile(fixture(name), password);
+
+  // The same made-up rows that fixtures/make_statements.py writes.
+  const shops = [
+    'SAMPLE KIRANA STORE/groceries',
+    'SAMPLE FOOD DELIVERY/order payment for dinner',
+    'SAMPLE PHARMACY/medicines',
+    'SAMPLE METRO/travel card',
+  ];
+  function expectedRows(count, firstMonth) {
+    return Array.from({ length: count }, (_, i) => {
+      const isCredit = i % 9 === 4;
+      const month = String(firstMonth + Math.floor(i / 28)).padStart(2, '0');
+      return {
+        date: `2026-${month}-${String((i % 28) + 1).padStart(2, '0')}`,
+        type: isCredit ? 'CREDIT' : 'DEBIT',
+        amountPaise: isCredit ? 100050 : 10025 + i * 700,
+        reference: `REF${String(i).padStart(6, '0')}`,
+        description: isCredit
+          ? 'SALARY CREDIT SAMPLE COMPANY'
+          : `UPI/DR/6177454${String(i).padStart(5, '0')}/${shops[i % 4]}/UPI`,
+      };
+    });
+  }
+
+  test('reads every field of a PDF without lines, over two pages', async () => {
+    const { rows, errors } = await read('plain.pdf');
+    expect(errors).toEqual([]);
+    expect(rows).toHaveLength(70);
+    expect(rows).toMatchObject(expectedRows(70, 1));
+  });
+
+  test('reads a PDF grid with centred rows and wrapped names', async () => {
+    expect((await read('grid.pdf')).rows).toMatchObject(expectedRows(40, 7));
+  });
+
+  test('reads a PDF with the newest transaction first', async () => {
+    expect((await read('newest-first.pdf')).rows).toMatchObject(expectedRows(40, 7).reverse());
+  });
+
+  test('refuses a PDF whose amounts do not match its balances', async () => {
+    await expect(read('wrong-balance.pdf')).rejects.toMatchObject({ status: 422 });
+  });
+
+  test('explains that a scanned PDF cannot be read', async () => {
+    await expect(read('scan.pdf')).rejects.toThrow('scanned picture');
+  });
+
+  test('refuses a broken PDF and a broken Excel file', async () => {
+    await expect(readStatementFile(Buffer.from('%PDF-1.7 broken'))).rejects.toMatchObject({ status: 400 });
+    await expect(
+      readStatementFile(Buffer.from([0x50, 0x4b, 0x03, 0x04, 1, 2, 3]))
+    ).rejects.toMatchObject({ status: 400 });
+  });
+
+  test('reads an Excel file with real dates and numbers', async () => {
+    const { rows, errors } = await read('excel.xlsx');
+    expect(errors).toEqual([]);
+    expect(rows).toMatchObject([
+      { date: '2026-07-01', type: 'DEBIT', amountPaise: 124050 },
+      { date: '2026-07-02', type: 'CREDIT', amountPaise: 4500000 },
+      { date: '2026-07-03', type: 'DEBIT', amountPaise: 2000 },
+    ]);
+  });
+
+  test('asks for the password, then imports; the converted CSV adds nothing again', async () => {
+    const send = (route, content, name, password) => {
+      const call = request(app).post(`/transactions/${route}`).set('Authorization', `Bearer ${tokenB}`);
+      if (password) call.field('password', password);
+      return call.attach('file', content, name);
+    };
+    const pdf = fixture('password.pdf');
+
+    const locked = await send('import', pdf, 'a.pdf');
+    expect(locked.status).toBe(422);
+    expect(locked.body.code).toBe('PDF_PASSWORD');
+
+    const saved = await send('import', pdf, 'a.pdf', 'sample-123');
+    expect(saved.body).toMatchObject({ totalRows: 40, imported: 40, failed: 0 });
+
+    const converted = await send('convert', pdf, 'a.pdf', 'sample-123');
+    expect(converted.body.rows).toBe(40);
+    const again = await send('import', Buffer.from(converted.body.csv), 'a.csv');
+    expect(again.body).toMatchObject({ imported: 0, duplicates: 40 });
+  });
+
+  test('knows a UPI payment again when the reference is written differently', async () => {
+    const file = (reference, text) =>
+      `${HEADER}\n05/05/2026,UPI/DR/617745499999/${text}/UPI,${reference},75.00,`;
+    expect((await upload(tokenB, file('6.17745E+11', 'SAMPLE  SHOP'))).body.imported).toBe(1);
+    const again = await upload(tokenB, file('617745499999', 'SAMPLE SHOP'));
+    expect(again.body).toMatchObject({ imported: 0, duplicates: 1 });
+  });
+
+  test('does not let a description run as a formula in the converted CSV', () => {
+    const csv = toCsv([
+      { date: '2026-05-05', description: '=1+1', reference: '', type: 'DEBIT', amountPaise: 7505 },
+    ]);
+    expect(csv.split('\r\n')[1]).toBe("2026-05-05,'=1+1,,75.05,");
   });
 });
 

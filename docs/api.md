@@ -11,7 +11,8 @@ same paths start with `/api`.
 | GET | `/transactions` | List transactions, see the filters below | Yes |
 | POST | `/transactions` | Add one transaction | Yes |
 | GET, PUT, DELETE | `/transactions/:id` | View, change or delete one | Yes |
-| POST | `/transactions/import` | Upload a CSV file | Yes |
+| POST | `/transactions/import` | Upload a PDF, Excel or CSV statement | Yes |
+| POST | `/transactions/convert` | Get a statement back as CSV, nothing is saved | Yes |
 | PUT | `/budgets` | Set a monthly limit for a category, or `Total` for the whole month | Yes |
 | DELETE | `/budgets/:id` | Remove a limit | Yes |
 | GET, POST | `/goals` | List or add savings goals | Yes |
@@ -50,8 +51,9 @@ The due date must be the current one. A second request for the same date gets
 
 ## CSV upload
 
-`POST /transactions/import` takes one `.csv` file, up to 4 MB, in a form field
-named `file`. Good rows are saved even if other rows are wrong.
+`POST /transactions/import` takes one `.pdf`, `.xlsx` or `.csv` file, up to 4 MB, in
+a form field named `file`. A protected PDF also needs a `password` field; without
+it the answer is 422 with the code `PDF_PASSWORD`. The password is not saved. Good rows are saved even if other rows are wrong.
 
 ```json
 { "totalRows": 10, "imported": 8, "duplicates": 1, "failed": 1,
@@ -59,5 +61,6 @@ named `file`. Good rows are saved even if other rows are wrong.
 ```
 
 A row is identified by its date, amount, type, description and reference number.
-If a statement has no reference numbers, two identical payments on the same day
+If the same statement is uploaded once as PDF and once as CSV, payments with a UPI
+number in the description are still recognised. If a statement has no reference numbers, two identical payments on the same day
 are treated as one.

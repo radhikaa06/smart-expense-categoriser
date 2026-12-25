@@ -440,6 +440,7 @@ tbody tr:last-child td { border: 0; }
 /* 11. Upload */
 form.card { display: grid; gap: 18px; }
 form.card > button { justify-self: start; }
+.upload-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .drop-box {
   position: relative; display: grid; justify-items: center; gap: 6px; padding: 48px 20px; text-align: center;
   border: 2px dashed var(--field-line); border-radius: var(--radius); transition: background 0.15s, border-color 0.15s;

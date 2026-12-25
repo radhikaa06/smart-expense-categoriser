@@ -33,13 +33,13 @@ app.use((error, req, res, next) => {
     return res.status(400).json({ error: 'Invalid input', details });
   }
   if (error instanceof HttpError) {
-    return res.status(error.status).json({ error: error.message });
+    return res.status(error.status).json({ error: error.message, code: error.code });
   }
   if (error instanceof multer.MulterError) {
     if (error.code === 'LIMIT_FILE_SIZE') {
       return res.status(413).json({ error: 'File is larger than 4 MB' });
     }
-    return res.status(400).json({ error: 'Upload one CSV file in the "file" field' });
+    return res.status(400).json({ error: 'Upload one statement in the "file" field' });
   }
   if (error.type === 'entity.parse.failed') {
     return res.status(400).json({ error: 'Invalid JSON' });

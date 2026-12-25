@@ -88,6 +88,17 @@ waiting for the label check.
 - Limits: "Total balance" is income minus expenses in the app, not the real bank
   balance. Reminders are shown inside the app only.
 
+## Original bank statements: built 2026-12-25, not live yet
+- Branch: bank-statement-format. 99 Jest tests passing.
+- Upload accepts the original PDF, .xlsx or CSV. It finds the table under the
+  account details, knows common bank column names and asks for a PDF password.
+- PDF amounts are checked against the balance column. If they do not match,
+  nothing is saved. "Only convert to CSV" gives the converted file back.
+- Tested with one real CSV statement (totals match the bank's totals) and with
+  made-up PDFs. Not yet tested with an original PDF from a bank.
+- Limits: no scanned PDFs, no old .xls files, no statements with one amount
+  column. Most payments to people are marked for review by the model.
+
 Notes:
 - Prisma is pinned to 6.19.3 (simpler setup for a CommonJS project).
   `npm audit --omit=dev` reported 4 high issues in Prisma's config tooling.

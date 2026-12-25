@@ -18,7 +18,8 @@ is not sure about a line, it asks instead of guessing silently.
 
 ## What it does
 
-**Import.** Upload a CSV statement. Rows that cannot be read are listed with their line
+**Import.** Upload the original statement from your bank as PDF, Excel or CSV. Amounts read
+from a PDF are checked against its balance column before anything is saved. Rows that cannot be read are listed with their line
 number, and uploading the same file twice adds nothing.
 
 **Categorise.** A text classifier and a set of keyword rules choose one of 11 categories.
@@ -158,8 +159,8 @@ Open http://localhost:5173, create an account and upload
 
 <br>
 
-The table needs these columns. `Reference No` is optional, and account details above the table
-are ignored. Common bank names such as `Transaction Date`, `Narration` and `Debit (INR)` also work.
+The app accepts `.pdf`, `.xlsx` and `.csv` files and finds the table in them. It needs these
+columns; `Reference No` is optional, and account details above the table are ignored. Common bank names such as `Transaction Date`, `Narration` and `Debit (INR)` also work.
 
 | Date | Description | Reference No | Debit | Credit |
 |---|---|---|--:|--:|
@@ -180,7 +181,7 @@ cd backend && npm test
 cd ml-service; .venv\Scripts\python -m pytest
 ```
 
-89 backend tests and 11 ML service tests run on every push. They cover imports,
+99 backend tests and 11 ML service tests run on every push. They cover imports,
 calculations, access control between users and the fallback to keyword rules. The frontend
 has no automated tests yet.
 

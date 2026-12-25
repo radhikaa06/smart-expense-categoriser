@@ -40,11 +40,13 @@ async function request(method, path, body) {
     window.dispatchEvent(new Event('session-expired'));
   }
   const detail = data?.details?.[0];
-  throw new Error(
+  const error = new Error(
     detail
       ? `${detail.field}: ${detail.message}`
       : data?.error || 'The server is not responding. Try again in a moment.'
   );
+  error.code = data?.code;
+  throw error;
 }
 
 export const api = {
