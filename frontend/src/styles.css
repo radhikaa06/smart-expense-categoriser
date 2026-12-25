@@ -1,18 +1,18 @@
 /* 1. Design tokens: every colour and size used by the app */
 :root {
   color-scheme: light;
-  --page: #f7f7f3;
+  --page: #f6f3fc;
   --surface: #ffffff;
-  --text: #14201b;
-  --muted: #5a6761;
-  --line: #e6e8e2;
-  --field-line: #84918b;
-  --hover: #f1f4ef;
-  --accent: #047857;
-  --accent-strong: #065f46;
+  --text: #1d1930;
+  --muted: #625c75;
+  --line: #e7e1f3;
+  --field-line: #8d86a3;
+  --hover: #f3eefb;
+  --accent: #7857cc;
+  --accent-strong: #6443b8;
   --accent-text: #ffffff;
-  --soft: #e3f3ec;
-  --on-soft: #065f46;
+  --soft: #ece5fb;
+  --on-soft: #5a3bab;
   --income: #059669;
   --expense: #6a4ce2;
   --savings: #d98200;
@@ -24,8 +24,8 @@
   --slice-6: #008a17;
   --slice-7: #6a4ce2;
   --slice-8: #ec4647;
-  --quiet-bar: #b9c1bd;
-  --track: #e9ece7;
+  --quiet-bar: #bfb9cc;
+  --track: #ebe6f5;
   --income-text: #047857;
   --half: #2470c8;
   --near: #d98200;
@@ -36,8 +36,8 @@
   --over: #cf3a35;
   --over-soft: #fdeae8;
   --over-text: #a92823;
-  --shadow: 0 1px 2px rgb(20 32 27 / 4%), 0 4px 16px rgb(20 32 27 / 4%);
-  --shadow-up: 0 2px 4px rgb(20 32 27 / 5%), 0 12px 28px rgb(20 32 27 / 9%);
+  --shadow: 0 1px 2px rgb(45 30 90 / 4%), 0 4px 16px rgb(45 30 90 / 5%);
+  --shadow-up: 0 2px 4px rgb(45 30 90 / 5%), 0 12px 28px rgb(45 30 90 / 10%);
   --radius: 18px;
   --radius-small: 11px;
   --gap: 20px;
@@ -46,18 +46,18 @@
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --page: #0c110f;
-  --surface: #141a18;
-  --text: #ecf2ef;
-  --muted: #9daba5;
-  --line: #252e2a;
-  --field-line: #66746e;
-  --hover: #1c2421;
-  --accent: #34d399;
-  --accent-strong: #5fe0b0;
-  --accent-text: #04261a;
-  --soft: #16352a;
-  --on-soft: #7ee6bd;
+  --page: #100e17;
+  --surface: #191623;
+  --text: #f0edf8;
+  --muted: #aaa3bd;
+  --line: #2c273b;
+  --field-line: #756d8a;
+  --hover: #231f30;
+  --accent: #bda9f7;
+  --accent-strong: #d0c1fb;
+  --accent-text: #1f1440;
+  --soft: #2d2546;
+  --on-soft: #cfc0fb;
   --income: #10a37a;
   --expense: #9887ef;
   --savings: #d28e05;
@@ -69,8 +69,8 @@
   --slice-6: #0aac23;
   --slice-7: #9887ef;
   --slice-8: #eb6263;
-  --quiet-bar: #4b5752;
-  --track: #27312d;
+  --quiet-bar: #544d66;
+  --track: #2e293e;
   --income-text: #4fd8a5;
   --half: #5a9fea;
   --near: #d28e05;
@@ -254,14 +254,13 @@ label > .hidden { margin: 0; }
 .stat dt { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 0.87rem; font-weight: 550; }
 .stat dd { margin-top: 8px; font-size: 1.4rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.2; overflow-wrap: anywhere; }
 .stat .stat-note { margin-top: 6px; font-size: 0.8rem; font-weight: 400; letter-spacing: 0; line-height: 1.4; color: var(--muted); }
-.stat.main { background: #065f46; border-color: #065f46; }
-.stat.main dt, .stat.main .stat-note { color: #c5ebdb; }
-.stat.main dd:not(.stat-note) { color: #ffffff; font-size: 1.85rem; }
-:root[data-theme='dark'] .stat.main { background: #0d4433; border-color: #17614a; }
+.stat.main { background: var(--soft); border-color: transparent; }
+.stat.main dt, .stat.main .stat-note { color: var(--on-soft); }
+.stat.main dd:not(.stat-note) { font-size: 1.85rem; }
 
 /* 6. Progress, status and alerts */
 .progress { height: 10px; border-radius: 99px; background: var(--track); overflow: hidden; }
-.progress span { display: block; height: 100%; border-radius: 99px; background: var(--income); transition: width 0.5s ease-out; }
+.progress span { display: block; height: 100%; border-radius: 99px; background: var(--accent); transition: width 0.5s ease-out; }
 .progress.half span { background: var(--half); }
 .progress.near span { background: var(--near); }
 .progress.over span { background: var(--over); }
@@ -481,20 +480,18 @@ form.card > button { justify-self: start; }
 
 /* 12. Login */
 .login { display: grid; grid-template-columns: 1.1fr 1fr; min-height: 100dvh; }
-.intro { display: flex; flex-direction: column; gap: 20px; padding: 34px clamp(28px, 6vw, 90px); background: #064e3b; color: #ffffff; }
+.intro { display: flex; flex-direction: column; gap: 20px; padding: 34px clamp(28px, 6vw, 90px); background: var(--soft); }
 /* The free space goes above the heading and below the examples, so the text is
    centred but can never move over the logo. */
 .intro h1 { margin-top: auto; }
 .intro .examples { margin-bottom: auto; }
-.intro .brand rect { fill: #ffffff; }
-.intro .brand path { stroke: #064e3b; }
 .intro h1 { font-size: clamp(2rem, 4vw, 3.1rem); letter-spacing: -0.04em; }
-.intro p { max-width: 46ch; color: #c5ebdb; font-size: 1.05rem; }
+.intro p { max-width: 46ch; color: var(--muted); font-size: 1.05rem; }
 .examples { display: grid; gap: 10px; max-width: 480px; margin-top: 8px; }
-.examples li { display: grid; gap: 8px; padding: 13px 15px; border: 1px solid #1c6c55; border-radius: 16px; background: #0a5a45; }
-.examples code { font-size: 0.78rem; color: #a9dcc8; overflow-wrap: anywhere; }
+.examples li { display: grid; gap: 8px; padding: 13px 15px; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); }
+.examples code { font-size: 0.78rem; color: var(--muted); overflow-wrap: anywhere; }
 .example-result { display: flex; align-items: center; gap: 11px; }
-.examples .tile { width: 32px; height: 32px; background: #0f7257; color: #ffffff; }
+.examples .tile { width: 32px; height: 32px; }
 .example-amount { margin-left: auto; }
 .login-form { display: grid; align-content: center; justify-items: center; gap: 16px; padding: 40px 24px; }
 .login-form .card { width: min(100%, 400px); padding: 28px; }

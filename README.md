@@ -36,8 +36,8 @@ how it compares with earlier months.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/transactions.png" alt="Transaction list with search, filters and one row marked Not sure"></td>
-    <td width="50%"><img src="docs/images/budgets.png" alt="Budget cards; Shopping is over its limit"></td>
+    <td width="50%"><img src="docs/images/transactions.png" alt="Transaction list with search, filters and two rows marked Not sure"></td>
+    <td width="50%"><img src="docs/images/budgets.png" alt="Budget cards; Groceries is over its limit"></td>
   </tr>
   <tr>
     <td>Transactions, with one row waiting for review</td>
@@ -101,11 +101,13 @@ All methods were scored on the same 108 descriptions, none of which were used in
 | Linear SVM | 67.6% | 67.9% |
 | Logistic Regression | 68.5% | 68.7% |
 | Linear SVM, calibrated | 71.3% | 70.5% |
-| **Calibrated SVM with rules (used in the app)** | **75.0%** | **73.7%** |
+| Linear SVM, calibrated, with 184 synthetic rows | 72.2% | 69.6% |
+| **The same model with rules (used in the app)** | **76.9%** | **75.2%** |
 
 These scores are provisional: the labels have not been fully checked by hand yet. The text
 comes from a public [Kaggle dataset](https://www.kaggle.com/datasets/prasad22/daily-transactions-dataset)
-of short handwritten notes, so accuracy on real bank statements may differ. The full
+of short handwritten notes, so accuracy on real bank statements may differ. The synthetic rows
+are computer-made examples. They are used for training only, never for a score. The full
 comparison and the common mistakes are in [docs/machine-learning.md](docs/machine-learning.md).
 
 ## Running it locally
@@ -186,7 +188,7 @@ cd backend && npm test
 cd ml-service; .venv\Scripts\python -m pytest
 ```
 
-139 backend tests and 11 ML service tests run on every push. They cover imports,
+139 backend tests and 15 ML service tests run on every push. They cover imports,
 calculations, access control between users and the fallback to keyword rules. The frontend
 has no automated tests yet.
 

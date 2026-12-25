@@ -138,6 +138,14 @@ waiting for the label check.
 - The pie chart shows the share of each category. A category keeps its colour in
   every period. Cash and Other share one grey slice.
 
+## Synthetic training rows and lavender theme: built 2026-12-25
+- Branch: lavender-and-training. 139 Jest tests and 15 pytest tests passing.
+- The model learned from 184 cleaned rows out of three synthetic files. Whole
+  app on the test notes: 75.0% to 76.9%. Details in docs/machine-learning.md.
+- Scores are still provisional, because the 540 labels are not checked.
+- The theme is light lavender. Income stays green in charts and amounts, so it
+  is easy to tell from expenses.
+
 Notes:
 - Prisma is pinned to 6.19.3 (simpler setup for a CommonJS project).
   `npm audit --omit=dev` reported 4 high issues in Prisma's config tooling.
