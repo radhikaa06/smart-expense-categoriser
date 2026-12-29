@@ -97,13 +97,17 @@ All methods were scored on the same 108 descriptions, none of which were used in
 
 | Method | Accuracy | Macro F1 |
 |---|--:|--:|
-| Keyword rules | 30.6% | 27.0% |
-| Naive Bayes | 64.8% | 59.5% |
-| Linear SVM | 67.6% | 67.9% |
-| Logistic Regression | 68.5% | 68.7% |
-| Linear SVM, calibrated | 71.3% | 70.5% |
-| Linear SVM, calibrated, with 184 synthetic rows | 72.2% | 69.6% |
-| **The same model with rules (used in the app)** | **76.9%** | **75.2%** |
+| Keyword rules | 27.8% | 26.2% |
+| Naive Bayes | 69.4% | 67.0% |
+| Linear SVM | 66.7% | 67.2% |
+| Logistic Regression | 66.7% | 67.2% |
+| Linear SVM, calibrated, with 184 synthetic rows | 72.2% | 69.5% |
+| Linear SVM, calibrated, with 184 synthetic rows and 317 more notes | 72.2% | 68.6% |
+| **The same model with rules (used in the app)** | **75.0%** | **71.7%** |
+
+The model is not chosen with this table, because 108 notes are few: one note is almost 1%.
+Cross-validation on the 432 training notes decides. There, the 317 extra notes raised the
+accuracy of the whole app from 63.7% to 68.5%.
 
 These scores are provisional: the labels have not been fully checked by hand yet. The text
 comes from a public [Kaggle dataset](https://www.kaggle.com/datasets/prasad22/daily-transactions-dataset)

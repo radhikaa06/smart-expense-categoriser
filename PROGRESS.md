@@ -156,6 +156,15 @@ waiting for the label check.
 - Limits: the model never predicts an own category. The built-in ones cannot be
   renamed or hidden.
 
+## More training notes: built 2026-12-30, not live yet
+- Branch: more-training-notes. 149 Jest tests and 16 pytest tests passing.
+- 317 unused notes of the same Kaggle file are extra training rows now.
+- The label answers of 2026-12-24 reached train and test only now (12 labels).
+- Whole app, cross-validation on 432 notes: 63.7% to 68.5%. On the 108 test
+  notes: 75.0% before and after. Details in docs/machine-learning.md.
+- Still open: check the labels, more examples for the small categories, and a
+  test set of real bank text with the names hidden.
+
 Notes:
 - Prisma is pinned to 6.19.3 (simpler setup for a CommonJS project).
   `npm audit --omit=dev` reported 4 high issues in Prisma's config tooling.

@@ -26,13 +26,16 @@ Tests: `.venv\Scripts\python -m pytest`
 
 Train again: `.venv\Scripts\python train.py ..\data\train.csv ..\data\test.csv models`
 
-## Retrain with synthetic rows
+## Retrain with synthetic rows and more notes
 
-The saved model was made with these two commands after `train.py`:
+`extra-notes.csv` holds the notes of the source file that are not in
+`to-check.csv`. Read it before training: correct the labels and remove names.
+The saved model was made with these commands after `train.py`:
 
 ```powershell
 .venv\Scripts\python prepare_synthetic.py <1000 rows.csv> <500 rows.csv> <248 rows.csv> ..\data\synthetic.csv
-.venv\Scripts\python retrain.py ..\data\train.csv ..\data\synthetic.csv ..\data\test.csv models models-new
+node ..\backend\scripts\suggest-labels.js <Daily Household Transactions.csv> ..\data\extra-notes.csv ..\data\to-check.csv
+.venv\Scripts\python retrain.py ..\data\train.csv ..\data\synthetic.csv ..\data\test.csv models models-new ..\data\extra-notes.csv
 ```
 
 ## Retrain with corrections
