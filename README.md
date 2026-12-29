@@ -1,136 +1,151 @@
-<a href="https://smart-expense-app-seven.vercel.app"><img src="docs/images/cover.png" alt="Smart Expense: the dashboard on a computer and on a phone"></a>
-
 # Smart Expense
 
 [![Tests](https://github.com/radhikaa06/smart-expense-categoriser/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/radhikaa06/smart-expense-categoriser/actions/workflows/test.yml)
-[![Live check](https://github.com/radhikaa06/smart-expense-categoriser/actions/workflows/monitor.yml/badge.svg?branch=main)](https://github.com/radhikaa06/smart-expense-categoriser/actions/workflows/monitor.yml)
 
-A web app that reads an Indian bank statement (PDF, Excel or CSV), sorts every payment into a
-category, and turns the result into budgets, savings goals and monthly reports.
+BTech final year project: *Smart Expense Categorisation for Indian UPI and Bank Statements*
 
-A line such as `UPI/DR/SAMPLE KIRANA STORE/groceries` becomes **Groceries**. When the app
-is not sure about a line, it asks instead of guessing silently.
+Indian bank statements are hard to read. A month of UPI payments is several pages of lines like
+this one:
 
-**[Live app](https://smart-expense-app-seven.vercel.app)** &nbsp;|&nbsp;
-[Run it locally](#running-it-locally) &nbsp;|&nbsp;
-[API](docs/api.md) &nbsp;|&nbsp;
-[Machine learning notes](docs/machine-learning.md)
+```text
+02/12/2026   UPI/DR/SAMPLE KIRANA STORE/groceries   1,240.50
+```
 
-## What it does
+Smart Expense takes the statement you download from your bank or UPI app, works out what each
+payment was for, and shows where the month's money went. You can then set budgets, save towards a
+goal and see roughly how much you can still spend each day.
 
-**Import.** Upload the original statement from a bank, PhonePe or BHIM as PDF, Excel or CSV. Amounts read
-from a PDF are checked against its balance column before anything is saved. Rows that cannot be read are listed with their line
-number, and uploading the same file twice adds nothing.
+It gets some payments wrong. When it has too little to go on, it marks the payment "Not sure" and
+waits for your answer. The next payment to the same shop then uses that answer.
 
-**Categorise.** A text classifier and a set of keyword rules choose one of 11 categories.
-Uncertain rows go to a review list, where one click confirms or corrects them. The choice is
-remembered for that shop or person, also in later uploads. Payments to people are saved as
-transfers. Each user can also make their own categories, such as Gym or Rent, and give them
-words to look for.
+[![Dashboard on a computer and on a phone](docs/images/cover.png)](https://smart-expense-app-seven.vercel.app)
 
-**Plan.** Set a limit for the month and for single categories, with messages at 50%, 80%
-and 100%. Add savings goals and recurring payments, and the app estimates how much is safe
-to spend each day until the month ends.
+**Try it:** open the [live app](https://smart-expense-app-seven.vercel.app), create an account and
+upload [`sample-statement.csv`](sample-data/sample-statement.csv). It runs on free hosting, so the
+first request after a quiet period takes a few seconds. Please use the sample file and not your real
+statement, because this is only a student project.
 
-**Understand.** The dashboard, analytics page and calendar show where the money went and
-how it compares with earlier months.
+## Features
+
+- Reads PDF (also with a password), Excel and CSV statements from banks, PhonePe and BHIM
+- Skips payments it already has, so overlapping statements are fine
+- 11 built-in categories, and you can add your own, such as Gym or Rent
+- Search, filters, notes and tags on every payment
+- A monthly budget, with a warning at 50%, 80% and 100%, in total and per category
+- Savings goals, recurring payments, a calendar and charts for longer periods
+- Turns a messy statement into a clean CSV without saving anything
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/transactions.png" alt="Transaction list with search, filters and two rows marked Not sure"></td>
-    <td width="50%"><img src="docs/images/budgets.png" alt="Budget cards; Groceries is over its limit"></td>
+    <td width="50%"><img src="docs/images/transactions.png" alt="List of payments with search and filters. Two of them are marked Not sure"></td>
+    <td width="50%"><img src="docs/images/budgets.png" alt="Budget cards for each category. Groceries is over its limit"></td>
   </tr>
   <tr>
-    <td>Transactions, with two rows waiting for review</td>
-    <td>Budgets, with Groceries over its limit</td>
+    <td>Payments, two of them waiting for an answer</td>
+    <td>Budgets, with Groceries over the limit</td>
   </tr>
   <tr>
-    <td><img src="docs/images/analytics.png" alt="Analytics page with daily spending over 90 days"></td>
-    <td><img src="docs/images/calendar.png" alt="Calendar with income and expenses on each day"></td>
+    <td><img src="docs/images/analytics.png" alt="Chart of the spending on each day over 90 days"></td>
+    <td><img src="docs/images/calendar.png" alt="Calendar with the income and expenses of each day"></td>
   </tr>
   <tr>
-    <td>Analytics for the last 90 days</td>
-    <td>Calendar, with the payments of one day</td>
+    <td>Spending over 90 days</td>
+    <td>Calendar view</td>
   </tr>
 </table>
 
-The screenshots use made-up data.
+All names and amounts in the pictures are made up.
 
-## Architecture
+## How a payment gets its category
+
+The app goes through this list and stops at the first step that has an answer:
+
+1. The category you chose earlier for the same shop or person
+2. The words you gave to your own categories
+3. Keywords for cash and income, such as "ATM" or "salary"
+4. A shop name that says what it sells, such as "petrol pump" or "medical"
+5. The machine learning model, if its confidence is at least 35%
+6. The other keywords
+7. Payments to a person count as a transfer
+
+If nothing fits, it saves its best guess and marks the payment "Not sure". If the model is
+offline, step 5 is skipped and everything else keeps working.
 
 ```mermaid
 flowchart LR
-    F["React app"] -->|REST| B["Express API"]
+    F["Website<br/>React"] --> B["API<br/>Node.js, Express"]
     B --> D[("PostgreSQL")]
-    B -->|descriptions| M["FastAPI service<br/>Linear SVM"]
-    M -->|category, confidence| B
-    B -.->|if unsure or offline| K["Keyword rules"]
+    B <-->|"text, category"| M["Model<br/>Python, FastAPI"]
 ```
 
-| Part | Technology |
-|---|---|
-| Frontend | React, Vite, Recharts |
-| Backend | Node.js, Express, Prisma, Zod |
-| Machine learning | Python, FastAPI, scikit-learn |
-| Database | PostgreSQL (Neon online, Docker locally) |
-| Testing and hosting | Jest, Supertest, pytest, GitHub Actions, Vercel |
+The website uses React with Vite and Recharts. The API uses Express, Prisma and Zod. The model is a
+linear SVM on TF-IDF features, trained with scikit-learn. It runs as a separate service because the
+machine learning libraries are in Python and the rest of the backend is in Node.js. All three parts
+are hosted on Vercel, and the database is on Neon.
 
-### Design decisions
+## The difficult parts
 
-- **Rules and a model together.** The model handles wording it has not seen before. The
-  rules handle cash withdrawals and income, which the model cannot judge from the text
-  alone, and take over completely if the ML service stops.
-- **Confidence before automation.** The model's scores are calibrated, so a low score can
-  be sent to the user for review.
-- **Money is stored as whole paise.** ₹349.50 is saved as `34950`, which avoids the
-  rounding errors of decimal numbers.
-- **Duplicates are blocked by the database.** Each imported row has a fingerprint with a
-  unique constraint, so two uploads at the same moment are also safe.
-- **Recurring payments never add themselves.** The user confirms each one, because the same
-  payment may also arrive with the next statement.
+**Reading a PDF.** A PDF has no table inside, only pieces of text and their positions on the page.
+The app rebuilds the rows and columns from these positions. Banks align their columns in different
+ways, so it tries several rules and keeps the result where every balance equals the previous balance
+plus credit minus debit. If the numbers do not add up, it saves nothing and says so.
 
-The formulas behind the dashboard are in [docs/calculations.md](docs/calculations.md).
+**One payment in two statements.** The same UPI payment can be in the bank's statement and in the one
+from PhonePe, with a different description. The 12-digit UPI number is the same in both, so the app
+uses it to find the copy. Uploading the same file twice is blocked by a unique rule in the database.
 
-## Model results
+**A model that learned a surname.** One training note said "Gupta bhel". After training, the new
+model wanted to put people called Gupta under Food. That version was never released. Names are now
+removed from the training notes, and a test checks that a person is not taken for a shop.
 
-All methods were scored on the same 108 descriptions, none of which were used in training.
+How the dashboard numbers are calculated is explained in [docs/calculations.md](docs/calculations.md).
+
+## How accurate is it?
+
+The whole app gets **75.0%** of 108 test notes right. It fills in 81% of them without asking, and 85%
+of those are correct.
 
 | Method | Accuracy | Macro F1 |
 |---|--:|--:|
-| Keyword rules | 27.8% | 26.2% |
+| Keyword rules only | 27.8% | 26.2% |
 | Naive Bayes | 69.4% | 67.0% |
-| Linear SVM | 66.7% | 67.2% |
 | Logistic Regression | 66.7% | 67.2% |
-| Linear SVM, calibrated, with 184 synthetic rows | 72.2% | 69.5% |
-| Linear SVM, calibrated, with 184 synthetic rows and 317 more notes | 72.2% | 68.6% |
-| **The same model with rules (used in the app)** | **75.0%** | **71.7%** |
+| Linear SVM | 66.7% | 67.2% |
+| **Whole app: SVM with extra training rows, plus rules** | **75.0%** | **71.7%** |
 
-The model is not chosen with this table, because 108 notes are few: one note is almost 1%.
-Cross-validation on the 432 training notes decides. There, the 317 extra notes raised the
-accuracy of the whole app from 63.7% to 68.5%.
+Macro F1 gives every category the same weight, so a small one counts as much as Food.
 
-These scores are provisional: the labels have not been fully checked by hand yet. The text
-comes from a public [Kaggle dataset](https://www.kaggle.com/datasets/prasad22/daily-transactions-dataset)
-of short handwritten notes, so accuracy on real bank statements may differ. The synthetic rows
-are computer-made examples. They are used for training only, never for a score. The full
-comparison and the common mistakes are in [docs/machine-learning.md](docs/machine-learning.md).
+Naive Bayes has the best accuracy of the three plain models here, but this table was not used to
+choose. With 108 notes, one note changes the result by almost 1%. The choice was made with
+cross-validation on the 432 training notes, where the SVM had the best macro F1: 60.8%, against 60.3%
+for Logistic Regression and 56.7% for Naive Bayes.
 
-## Running it locally
+The scores have two limits:
+
+- The labels have not all been checked by hand, so the scores can still change.
+- The notes come from a public
+  [Kaggle dataset](https://www.kaggle.com/datasets/prasad22/daily-transactions-dataset) of short
+  handwritten notes, such as "onion 1 kg" or "milk half gold". Text from a bank looks different, and
+  the accuracy on real statements has not been measured yet.
+
+[docs/machine-learning.md](docs/machine-learning.md) has the full comparison, the typical mistakes and
+the experiments that did not help.
+
+## Run it on your computer
 
 You need [Node.js 26](https://nodejs.org) and
-[Docker Desktop](https://www.docker.com/products/docker-desktop/).
-[Python 3.14](https://www.python.org) is only needed for the ML service.
+[Docker Desktop](https://www.docker.com/products/docker-desktop/), and
+[Python 3.14](https://www.python.org) if you want to run the model too.
 
 ```bash
 git clone https://github.com/radhikaa06/smart-expense-categoriser.git
 cd smart-expense-categoriser
 ```
 
-Copy `.env.example` to `.env` and `backend/.env.example` to `backend/.env`. Choose a
-database password and write it in both files, then set `JWT_SECRET` in `backend/.env` to a
-long random text.
+Copy `.env.example` to `.env`, and `backend/.env.example` to `backend/.env`. Put the same database
+password in both files and a long random text in `JWT_SECRET`.
 
-**Database and backend**
+Start the database and the API:
 
 ```bash
 docker compose up -d --wait
@@ -140,7 +155,7 @@ npm run migrate:deploy
 npm run dev
 ```
 
-**Frontend**, in a second terminal
+Start the website in a second terminal:
 
 ```bash
 cd frontend
@@ -148,8 +163,8 @@ npm install
 npm run dev
 ```
 
-**ML service**, in a third terminal. This one is optional; without it the app uses the
-keyword rules.
+The model is optional. To use it, open a third terminal (on macOS and Linux, write `.venv/bin/python`
+instead of `.venv\Scripts\python`):
 
 ```powershell
 cd ml-service
@@ -158,69 +173,59 @@ python -m venv .venv
 .venv\Scripts\python -m uvicorn app:app --port 8000
 ```
 
-On macOS and Linux, use `.venv/bin/python` instead of `.venv\Scripts\python`.
-
-Open http://localhost:5173, create an account and upload
-[`sample-data/sample-statement.csv`](sample-data/sample-statement.csv).
+The app is now at http://localhost:5173.
 
 <details>
-<summary>Statement format</summary>
+<summary>Which columns a statement needs</summary>
 
 <br>
 
-The app accepts `.pdf`, `.xlsx` and `.csv` files and finds the table in them. It needs these
-columns; `Reference No` is optional, and account details above the table are ignored. Statements
-with one amount column and a debit/credit type, as in PhonePe and BHIM, also work. The name, UPI ID
-and note can be in their own columns. The Google Pay and Paytm layouts are built and tested with
-made-up files only. Common bank names such as `Transaction Date`, `Narration` and `Debit (INR)` also work.
+A date, a description, and the amounts. These can be in two columns (debit and credit) or in one
+column with a type, as in PhonePe and BHIM. Usual bank names such as `Narration`, `Transaction Date`
+and `Debit (INR)` are recognised, and account details above the table are ignored.
 
 | Date | Description | Reference No | Debit | Credit |
 |---|---|---|--:|--:|
 | 01/12/2026 | UPI/DR/SAMPLE FOOD DELIVERY/order payment | REF000000000001 | 349.00 | |
 
-Dates can be written as `15/01/2026`, `2026-01-15` or `15-Jan-26`, and the file can be up to 4 MB.
-Without reference numbers, two identical payments on the same day are treated as one.
+Dates can look like `15/01/2026`, `2026-01-15` or `15-Jan-26`. The largest file is 4 MB. The reference
+number is optional, but without it two equal payments on one day count as one.
 
 </details>
 
 ## Tests
 
+There are 149 tests for the API and 16 for the model service. GitHub runs them on every push. The
+website has no automated tests yet.
+
 ```bash
-cd backend && npm test
+cd backend
+npm test
 ```
 
 ```powershell
-cd ml-service; .venv\Scripts\python -m pytest
+cd ml-service
+.venv\Scripts\python -m pytest
 ```
 
-148 backend tests and 15 ML service tests run on every push. They cover imports,
-calculations, access control between users and the fallback to keyword rules. The frontend
-has no automated tests yet.
+## Privacy
 
-## Security and privacy
+Passwords are stored as bcrypt hashes, and every database query is limited to the logged-in user.
+Before a payment text is used for training, UPI IDs, phone numbers and account numbers are replaced.
+Real statements, training data and secrets are not in this repository.
 
-Passwords are hashed with bcrypt, and every query is limited to the logged-in user. The ML
-service only accepts requests with a secret key. UPI IDs, phone numbers, account numbers and
-reference numbers are masked before any text is used for training. Real statements and
-secrets are kept out of the repository.
+## What is missing
 
-This is a student project, so please try the live app with the sample statement and not
-with your own.
+- All labels checked by hand, and a test with real bank text
+- More examples for small categories. Transfers is the weakest one
+- Google Pay and Paytm statements are supported, but only tried with made-up files
+- A limit on login attempts
+- A trial with 5 to 10 people, and then training with their corrections
 
-## Repository
+## More documentation
 
-```text
-frontend/      React app
-backend/       API, database schema, keyword rules and tests
-ml-service/    Prediction service, training code and saved model
-sample-data/   Made-up statement
-docs/          API, calculations, machine learning and deployment
-```
+[API](docs/api.md) · [Calculations](docs/calculations.md) ·
+[Machine learning](docs/machine-learning.md) · [Deployment](docs/deployment.md) ·
+[Progress](PROGRESS.md)
 
-Remaining work: finish checking the labels and score the models again, test the app with 5
-to 10 people, and retrain with real corrections. Details are in [PROGRESS.md](PROGRESS.md),
-and the hosting setup is in [docs/deployment.md](docs/deployment.md).
-
-## Author
-
-[Radhika Agarwal](https://github.com/radhikaa06), BTech final year project
+Made by [Radhika Agarwal](https://github.com/radhikaa06).
