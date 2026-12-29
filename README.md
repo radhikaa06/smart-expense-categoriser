@@ -72,7 +72,7 @@ If nothing fits, it saves its best guess and marks the payment "Not sure". If th
 offline, step 5 is skipped and everything else keeps working.
 
 ```mermaid
-flowchart LR
+flowchart TD
     F["Website<br/>React"] --> B["API<br/>Node.js, Express"]
     B --> D[("PostgreSQL")]
     B <-->|"text, category"| M["Model<br/>Python, FastAPI"]
