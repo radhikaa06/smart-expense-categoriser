@@ -1,5 +1,8 @@
 // Builds a list of notes with SUGGESTED categories for a person to check.
-// Usage: node scripts/suggest-labels.js <Daily Household Transactions.csv> <output.csv>
+// Usage: node scripts/suggest-labels.js <Daily Household Transactions.csv> <output.csv> [used.csv]
+//
+// With a third file, only notes that are not in that file are written, without
+// a limit per category. They are extra training rows for ml-service/retrain.py.
 //
 // Source: Kaggle "Daily Transactions Dataset" (prasad22). These are short
 // hand-written expense notes, not bank narrations.
@@ -135,9 +138,9 @@ function shuffle(rows, random) {
   return result;
 }
 
-const [inputFile, outputFile] = process.argv.slice(2);
+const [inputFile, outputFile, usedFile] = process.argv.slice(2);
 if (!inputFile || !outputFile) {
-  console.error('Usage: node scripts/suggest-labels.js <source.csv> <output.csv>');
+  console.error('Usage: node scripts/suggest-labels.js <source.csv> <output.csv> [used.csv]');
   process.exit(1);
 }
 if (fs.existsSync(outputFile)) {
@@ -146,7 +149,11 @@ if (fs.existsSync(outputFile)) {
   process.exit(1);
 }
 
-const seen = new Set();
+// Notes in the used file count as seen, so a test note can never come back as
+// a training row, not even with another quantity.
+const seen = new Set(
+  usedFile ? readCsv(usedFile).map((row) => duplicateKey(row.description)) : []
+);
 const candidates = [];
 for (const row of readCsv(inputFile)) {
   const description = maskDescription(row.Note);
@@ -177,7 +184,7 @@ const chosen = CATEGORIES.flatMap((category) => {
   const rows = shuffle(candidates.filter((row) => row.category === category), random);
   // Prefer clear notes when a category has more rows than its limit.
   rows.sort((a, b) => (a.check ? 1 : 0) - (b.check ? 1 : 0));
-  return rows.slice(0, MAX_ROWS[category] ?? rows.length);
+  return usedFile ? rows : rows.slice(0, MAX_ROWS[category] ?? rows.length);
 });
 
 writeCsv(

@@ -1,12 +1,12 @@
 """Trains the same model again with extra rows and compares both.
 
-The extra rows are user corrections or the synthetic rows from
-prepare_synthetic.py. The settings stay the same, so the comparison shows only
+The extra rows are user corrections, the synthetic rows from
+prepare_synthetic.py or more labelled notes. The settings stay the same, so the comparison shows only
 what the extra rows change.
 
 Usage (from ml-service/):
     .venv/Scripts/python retrain.py ../data/train.csv ../data/corrections.csv \
-        ../data/test.csv models models-new
+        ../data/test.csv models models-new [more extra rows.csv ...]
 
 The new model goes to its own folder. The running service keeps the old one
 until a person reads the comparison and replaces it. Decide with the
@@ -73,10 +73,13 @@ def average_scores(labels, tables) -> dict:
     return {key: round(float(np.mean([result[key] for result in results])), 4) for key in results[0]}
 
 
-def main(train_file, corrections_file, test_file, old_folder, new_folder) -> dict:
+def main(train_file, corrections_file, test_file, old_folder, new_folder, *more_files) -> dict:
     train_text, train_labels = read_labelled(train_file)
     test_text, test_labels = read_labelled(test_file)
     corrections = read_labelled(corrections_file)
+    for file in more_files:
+        text, labels = read_labelled(file)
+        corrections = (corrections[0] + text, corrections[1] + labels)
     extra = usable_corrections(corrections, train_labels, test_text)
     print(f"Extra rows: {len(corrections[0])} in the file, {len(extra)} usable")
     if not extra:
@@ -113,8 +116,8 @@ def main(train_file, corrections_file, test_file, old_folder, new_folder) -> dic
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 6:
-        sys.exit("Usage: retrain.py <train> <extra rows> <test> <old folder> <new folder>")
+    if len(sys.argv) < 6:
+        sys.exit("Usage: retrain.py <train> <extra rows> <test> <old folder> <new folder> [more extra rows ...]")
     folders = [Path(argument) for argument in sys.argv[1:]]
     if folders[3].resolve() == folders[4].resolve():
         sys.exit("The new folder must be different from the old one")
