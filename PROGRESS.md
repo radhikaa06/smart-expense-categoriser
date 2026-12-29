@@ -156,7 +156,7 @@ waiting for the label check.
 - Limits: the model never predicts an own category. The built-in ones cannot be
   renamed or hidden.
 
-## More training notes: built 2026-12-30, not live yet
+## More training notes: live since 2026-12-30
 - Branch: more-training-notes. 149 Jest tests and 16 pytest tests passing.
 - 317 unused notes of the same Kaggle file are extra training rows now.
 - The label answers of 2026-12-24 reached train and test only now (12 labels).
