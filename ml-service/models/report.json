@@ -1,23 +1,23 @@
 {
   "scikit_learn": "1.10.0",
   "train_rows": 432,
-  "extra_rows": 184,
+  "extra_rows": 501,
   "test_rows": 108,
   "old_model_cross_validation": {
-    "accuracy": 0.59,
-    "macro_f1": 0.5958
+    "accuracy": 0.5929,
+    "macro_f1": 0.587
   },
   "new_model_cross_validation": {
-    "accuracy": 0.6105,
-    "macro_f1": 0.6111
+    "accuracy": 0.6733,
+    "macro_f1": 0.665
   },
   "old_model_on_test": {
-    "accuracy": 0.713,
-    "macro_f1": 0.7051
+    "accuracy": 0.7037,
+    "macro_f1": 0.6647
   },
   "new_model_on_test": {
     "accuracy": 0.7222,
-    "macro_f1": 0.6955
+    "macro_f1": 0.6859
   },
-  "review_limit": 0.4
+  "review_limit": 0.35
 }

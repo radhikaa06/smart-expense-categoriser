@@ -39,6 +39,14 @@ def test_unknown_words_are_not_sure():
     assert [answer["sure"] for answer in predict("zzqx wvvk", "12345")] == [False, False]
 
 
+def test_names_of_people_are_not_a_shop():
+    # A note such as "Gupta bhel" in the training data once made every Gupta "Food".
+    first = ["Aarav", "Priya", "Ramesh", "Fatima", "Joseph", "Gurpreet"]
+    last = ["Sharma", "Gupta", "Patel", "Khan", "Singh", "Reddy", "Nair", "Das"]
+    for answer in predict(*[f"{a} {b}" for a in first for b in last]):
+        assert not answer["sure"] or answer["category"] == "Transfers"
+
+
 def test_key_is_needed_when_it_is_set(monkeypatch):
     monkeypatch.setattr(service, "API_KEY", "right-key")
     body = {"descriptions": ["milk"]}
